@@ -19,6 +19,8 @@
     <string name="brand">NODEV</string>
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
+    <string name="wireless_state_connected_generic">Connected</string>
+    <string name="wireless_state_connected">Connected to %1$s</string>
     <string name="error_read_after_write">Android did not apply the change. The setting kept its old value.</string>
     <string name="error_channels">Developer Options changed, but USB or Wireless Debugging did not follow. Try again to finish.</string>
     <string name="error_aapm">Advanced Protection Mode blocked this change. Turn it off in your device\'s security settings, then try again.</string>
@@ -51,6 +53,11 @@
     <string name="adb_restore_body">Remember USB Debugging and restore it when Developer Options turns on. Wireless Debugging is never restored.</string>
     <string name="setup_grant_title">Setup Grant</string>
     <string name="setup_grant_granted">Granted</string>
+    <string name="notification_access_title">Notification Access</string>
+    <string name="notification_access_enabled">Active</string>
+    <string name="notification_access_disabled">Off</string>
+    <string name="notification_access_body">Optional. Checks only the system Wireless Debugging notification so other PCs show as Connected and stale names clear right away. Third-party app notifications are ignored.</string>
+    <string name="action_open_notification_access">Open Notification Access</string>
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle keeps your low-level developer options (16 KB page size, MTE, ANGLE, Bluetooth offload). A Full Reset turns Developer Options off in Android Settings and can restart the device.</string>
     <string name="action_open_developer_options">Open Developer Options</string>

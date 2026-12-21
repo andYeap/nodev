@@ -49,6 +49,7 @@ class NodevController(private val gateway: PlatformGateway) {
             return ToggleOutcome.NeedsSetup
         }
         if (gateway.read(GlobalSetting.DevelopmentSettings) != target) return recordFailure(partial = false)
+        if (!target) gateway.clearWirelessPeer()
         val channelsOk = if (target) applyAdbRestore(policy) else applyDebuggingSync(policy, usbBefore, rememberUsb = true)
         return finish(channelsOk)
     }
@@ -65,6 +66,7 @@ class NodevController(private val gateway: PlatformGateway) {
             applyAdbRestore(policy)
         } else {
             applyDebuggingSync(policy, usbBefore = gateway.read(GlobalSetting.UsbDebugging), rememberUsb = false)
+                .also { if (!gateway.read(GlobalSetting.WirelessDebugging)) gateway.clearWirelessPeer() }
         }
         return finish(channelsOk)
     }
@@ -81,6 +83,7 @@ class NodevController(private val gateway: PlatformGateway) {
         gateway.write(channel.setting, target)
         gateway.requestSurfaceRefresh()
         if (gateway.read(channel.setting) != target) return recordChannelFailure(channel)
+        if (channel == DebugChannel.Wireless && !target) gateway.clearWirelessPeer()
         gateway.clearPersistentError()
         return ToggleOutcome.Applied(readState())
     }

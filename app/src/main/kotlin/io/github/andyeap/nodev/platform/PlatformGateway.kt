@@ -30,6 +30,27 @@ data class NodevPolicy(
 /** Status USB Debugging yang diingat untuk **ADB Restore**. */
 data class AdbSnapshot(val usbDebugging: Boolean)
 
+/** Batas kedaluwarsa data **WirelessPeer** bila tidak ada heartbeat baru (90 detik). */
+const val WIRELESS_PEER_TTL_MILLIS = 90_000L
+
+/** Status listener notifikasi sistem Wireless Debugging. */
+enum class WirelessNotificationState {
+    /** Izin belum aktif, listener belum terhubung, baru terputus, atau gagal membaca notifikasi aktif. */
+    Unknown,
+
+    /** Listener terhubung dan tidak menemukan notifikasi sistem Wireless Debugging yang terhubung. */
+    Inactive,
+
+    /** Listener terhubung dan menemukan notifikasi sistem Wireless Debugging yang terhubung. */
+    Active,
+}
+
+/** Data PC yang terakhir terhubung ke Wireless Debugging beserta timestamp deteksinya. */
+data class WirelessPeer(
+    val host: String,
+    val lastSeenMillis: Long,
+)
+
 /**
  * Error yang tetap tampil sampai teratasi atau ditutup pengguna.
  * [partial]: Developer Options sudah berubah, kanal belum. [channel]: kegagalan satu kanal yang diketuk sendiri.
@@ -89,6 +110,28 @@ interface PlatformGateway {
     fun savePersistentError(error: PersistentError)
 
     fun clearPersistentError()
+
+    fun loadWirelessPeer(): WirelessPeer?
+
+    fun saveWirelessPeer(peer: WirelessPeer)
+
+    fun clearWirelessPeer()
+
+    /** Apakah izin opsional **Akses Notifikasi** sedang aktif untuk layanan listener nodev. */
+    fun hasNotificationAccess(): Boolean
+
+    /** Status terkini listener notifikasi sistem Wireless Debugging. */
+    fun wirelessNotificationState(): WirelessNotificationState
+
+    /** Waktu saat ini dalam milidetik untuk evaluasi TTL **WirelessPeer**. */
+    fun nowMillis(): Long
+
+    /**
+     * Mendaftarkan [listener] yang dipanggil saat **WirelessPeer** disimpan/dihapus
+     * atau status notifikasi sistem Wireless Debugging berubah.
+     * Mengembalikan fungsi untuk melepas pendaftaran.
+     */
+    fun observeWirelessPeerChanges(listener: () -> Unit): () -> Unit
 
     /** Meminta Home Screen Widget dan Quick Settings Tile memperbarui tampilannya. */
     fun requestSurfaceRefresh()

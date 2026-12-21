@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -70,9 +72,24 @@ fun HomeScreen(
             }
         }
         val interactive = ui.dial == DialState.On
-        Row(Modifier.fillMaxWidth().padding(bottom = dimens.space6), horizontalArrangement = Arrangement.spacedBy(dimens.space3)) {
-            ChannelTile(R.string.channel_usb, ui.usbDebugging, interactive, { onChannelToggle(DebugChannel.Usb) }, Modifier.weight(1f))
-            ChannelTile(R.string.channel_wireless, ui.wirelessDebugging, interactive, { onChannelToggle(DebugChannel.Wireless) }, Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max).padding(bottom = dimens.space6),
+            horizontalArrangement = Arrangement.spacedBy(dimens.space3),
+        ) {
+            ChannelTile(
+                title = R.string.channel_usb,
+                active = ui.usbDebugging,
+                enabled = interactive,
+                onToggle = { onChannelToggle(DebugChannel.Usb) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+            WirelessChannelTile(
+                active = ui.wirelessDebugging,
+                connection = ui.wirelessConnection,
+                enabled = interactive,
+                onToggle = { onChannelToggle(DebugChannel.Wireless) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
         }
     }
 }
@@ -135,6 +152,37 @@ private fun ChannelTile(title: Int, active: Boolean, enabled: Boolean, onToggle:
         active = active,
         onActiveChange = { onToggle() },
         enabled = enabled,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun WirelessChannelTile(
+    active: Boolean,
+    connection: WirelessConnectionState,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier,
+) {
+    val (status, stateDesc) = when (connection) {
+        WirelessConnectionState.Off ->
+            stringResource(R.string.dial_status_off) to stringResource(R.string.tile_state_off)
+        WirelessConnectionState.Active ->
+            stringResource(R.string.dial_status_on) to stringResource(R.string.tile_state_on)
+        WirelessConnectionState.ConnectedGeneric -> {
+            val text = stringResource(R.string.wireless_state_connected_generic)
+            text to text
+        }
+        is WirelessConnectionState.Connected ->
+            connection.host to stringResource(R.string.wireless_state_connected, connection.host)
+    }
+    NodevChannelWidgetTile(
+        title = stringResource(R.string.channel_wireless),
+        status = status,
+        active = active,
+        onActiveChange = { onToggle() },
+        enabled = enabled,
+        stateDescriptionText = stateDesc,
         modifier = modifier,
     )
 }
