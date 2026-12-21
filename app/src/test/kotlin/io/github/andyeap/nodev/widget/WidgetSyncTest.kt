@@ -56,6 +56,18 @@ class WidgetSyncTest {
     }
 
     @Test
+    fun `state ON menampilkan teks status ON di ketiga widget`() {
+        val gateway = AndroidPlatformGateway(app)
+        gateway.write(GlobalSetting.DevelopmentSettings, true)
+        gateway.requestSurfaceRefresh()
+
+        listOf(circleId, capsuleId, dialId).forEach { id ->
+            val text = shadowOf(manager).getViewFor(id).findViewById<android.widget.TextView>(R.id.on_status).text.toString()
+            assertEquals("widget $id", "ON", text)
+        }
+    }
+
+    @Test
     fun `toggle internal lewat controller menyinkronkan widget`() {
         NodevController(AndroidPlatformGateway(app)).toggle()
 

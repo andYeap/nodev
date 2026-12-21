@@ -98,6 +98,45 @@ class NodevControllerPolicyTest {
         assertTrue(g.read(UsbDebugging))
     }
 
+    @Test
+    fun `kanal debugging yang gagal dimatikan dilaporkan sebagai Persistent Error`() {
+        val g = gateway(NodevPolicy(debuggingSync = true, adbRestore = false))
+        g.blockedSettings = setOf(UsbDebugging)
+
+        val outcome = NodevController(g).toggle()
+
+        assertEquals(
+            ToggleOutcome.Failed(io.github.andyeap.nodev.platform.PersistentError.ReadAfterWrite, DeveloperState(false, true, false)),
+            outcome,
+        )
+        assertEquals(io.github.andyeap.nodev.platform.PersistentError.ReadAfterWrite, g.loadPersistentError())
+    }
+
+    @Test
+    fun `Sync nonaktif dengan ADB Restore aktif membiarkan USB dan Wireless setelah OFF lalu ON`() {
+        val g = gateway(NodevPolicy(debuggingSync = false, adbRestore = true))
+        val controller = NodevController(g)
+
+        controller.toggle()
+        controller.toggle()
+
+        assertTrue(g.read(DevelopmentSettings))
+        assertTrue(g.read(UsbDebugging))
+        assertTrue(g.read(WirelessDebugging))
+    }
+
+    @Test
+    fun `ADB Restore tidak menimpa USB Debugging yang dinyalakan pengguna setelah OFF`() {
+        val g = gateway(NodevPolicy(debuggingSync = true, adbRestore = true), usb = false)
+        val controller = NodevController(g)
+
+        controller.toggle()
+        g.write(UsbDebugging, true) // pengguna menyalakan sendiri saat Developer Options mati
+        controller.toggle()
+
+        assertTrue(g.read(UsbDebugging))
+    }
+
     private object AdbSnapshotProbe {
         fun usb(g: FakePlatformGateway): Boolean? = g.loadAdbSnapshot()?.usbDebugging
     }

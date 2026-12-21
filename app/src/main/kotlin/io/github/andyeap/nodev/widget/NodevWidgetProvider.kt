@@ -71,6 +71,7 @@ abstract class NodevWidgetProvider(@LayoutRes private val layout: Int) : AppWidg
             val views = RemoteViews(context.packageName, layout)
             views.setViewVisibility(R.id.on_group, if (on) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.off_group, if (on) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.on_status, context.getString(R.string.dial_status_on))
             views.setTextViewText(
                 R.id.off_status,
                 context.getString(if (model.visual == WidgetVisual.Setup) R.string.dial_status_setup else R.string.dial_status_off),
