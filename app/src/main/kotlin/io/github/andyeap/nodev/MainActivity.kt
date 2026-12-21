@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
+import io.github.andyeap.nodev.widget.NodevWidgetProvider
 import io.github.andyeap.nodev.ui.home.HomeStateHolder
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -26,7 +27,10 @@ class MainActivity : ComponentActivity() {
             window.decorView.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
         }
         lifecycle.addObserver(
-            LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) holder.refresh() },
+            LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) {
+                    holder.refresh()
+                    NodevWidgetProvider.updateAll(this)
+                } },
         )
         setContent {
             NodevTheme {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Token DESIGN.md v2.2 untuk RemoteViews (Light/Dark lewat values-night). -->
+<resources>
+    <color name="w_surface">#FFFFFFFF</color>
+    <color name="w_ink">#FF111215</color>
+    <color name="w_muted">#FF565B65</color>
+    <color name="w_signal_surface">#FFD71921</color>
+    <color name="w_on_signal">#FFFFFFFF</color>
+    <color name="w_ring_off">#59565B65</color>
+    <color name="w_ring_on">#BFFFFFFF</color>
+</resources>

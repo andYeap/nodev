@@ -51,4 +51,17 @@
     <string name="tile_subtitle_on">Active</string>
     <string name="tile_subtitle_off">Off</string>
     <string name="tile_subtitle_setup">Needs Setup</string>
+
+    <string name="widget_toast_on">Developer Options on</string>
+    <string name="widget_toast_off">Developer Options off</string>
+    <string name="widget_toast_failed">Change failed. Open nodev for details.</string>
+    <string name="widget_toast_setup">Setup required</string>
+    <string name="widget_meta_adb_on">ADB ON</string>
+    <string name="widget_meta_adb_off">ADB OFF</string>
+    <string name="widget_label_circle">nodev · Circle</string>
+    <string name="widget_label_capsule">nodev · Capsule</string>
+    <string name="widget_label_dial">nodev · Dial</string>
+    <string name="widget_description_circle">Developer Options toggle, 1×1</string>
+    <string name="widget_description_capsule">Developer Options toggle with ADB status, 2×1</string>
+    <string name="widget_description_dial">Developer Options toggle dial, 2×2</string>
 </resources>
