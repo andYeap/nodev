@@ -15,4 +15,10 @@
 
     <string name="action_retry">Try again</string>
     <string name="action_dismiss">Dismiss</string>
+
+    <string name="brand">NODEV</string>
+    <string name="channel_usb">USB DEBUG</string>
+    <string name="channel_wireless">WIRELESS</string>
+    <string name="error_read_after_write">The change was blocked. The setting did not change.</string>
+    <string name="error_aapm">Advanced Protection Mode blocked this change.</string>
 </resources>

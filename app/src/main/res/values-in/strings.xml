@@ -15,4 +15,10 @@
 
     <string name="action_retry">Coba Lagi</string>
     <string name="action_dismiss">Tutup</string>
+
+    <string name="brand">NODEV</string>
+    <string name="channel_usb">USB DEBUG</string>
+    <string name="channel_wireless">WIRELESS</string>
+    <string name="error_read_after_write">Perubahan diblokir. Pengaturan tidak berubah.</string>
+    <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini.</string>
 </resources>

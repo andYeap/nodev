@@ -1,0 +1,63 @@
+package io.github.andyeap.nodev.platform
+
+import android.app.Application
+import android.provider.Settings
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+@RunWith(RobolectricTestRunner::class)
+class AndroidPlatformGatewayTest {
+
+    private val app: Application = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun `tanpa izin penulisan ditolak dan Settings Global tidak berubah`() {
+        val gateway = AndroidPlatformGateway(app)
+
+        assertFalse(gateway.hasSetupGrant())
+        assertEquals(WriteResult.NotGranted, gateway.write(GlobalSetting.DevelopmentSettings, true))
+        assertEquals(0, Settings.Global.getInt(app.contentResolver, "development_settings_enabled", 0))
+    }
+
+    @Test
+    fun `dengan izin penulisan masuk ke Settings Global dan terbaca kembali`() {
+        shadowOf(app).grantPermissions("android.permission.WRITE_SECURE_SETTINGS")
+        val gateway = AndroidPlatformGateway(app)
+
+        assertTrue(gateway.hasSetupGrant())
+        assertEquals(WriteResult.Written, gateway.write(GlobalSetting.UsbDebugging, true))
+        assertEquals(1, Settings.Global.getInt(app.contentResolver, "adb_enabled", 0))
+        assertTrue(gateway.read(GlobalSetting.UsbDebugging))
+    }
+
+    @Test
+    fun `kebijakan snapshot dan error bertahan lewat instance baru`() {
+        AndroidPlatformGateway(app).apply {
+            savePolicy(NodevPolicy(debuggingSync = false, adbRestore = true))
+            saveAdbSnapshot(AdbSnapshot(usbDebugging = true))
+            savePersistentError(PersistentError.Aapm)
+        }
+
+        val fresh = AndroidPlatformGateway(app)
+        assertEquals(NodevPolicy(false, true), fresh.loadPolicy())
+        assertEquals(AdbSnapshot(true), fresh.loadAdbSnapshot())
+        assertEquals(PersistentError.Aapm, fresh.loadPersistentError())
+
+        fresh.clearAdbSnapshot()
+        fresh.clearPersistentError()
+        assertNull(AndroidPlatformGateway(app).loadAdbSnapshot())
+        assertNull(AndroidPlatformGateway(app).loadPersistentError())
+    }
+
+    @Test
+    fun `kebijakan default saat belum pernah disimpan`() {
+        assertEquals(NodevPolicy(debuggingSync = true, adbRestore = false), AndroidPlatformGateway(app).loadPolicy())
+    }
+}
