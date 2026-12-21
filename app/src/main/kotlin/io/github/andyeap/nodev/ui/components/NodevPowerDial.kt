@@ -1,8 +1,6 @@
 package io.github.andyeap.nodev.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -37,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.theme.NodevTheme
+import io.github.andyeap.nodev.ui.theme.flipSpec
+import io.github.andyeap.nodev.ui.theme.rememberReducedMotion
 
 @Immutable
 enum class DialState { On, Off, Setup }
@@ -51,7 +51,7 @@ fun NodevPowerDial(
 ) {
     val colors = NodevTheme.colors
     val on = state == DialState.On
-    val spec = tween<Color>(durationMillis = 200, easing = FastOutSlowInEasing)
+    val spec = flipSpec<Color>(rememberReducedMotion())
     val container by animateColorAsState(if (on) colors.signalSurface else colors.surface, spec, label = "dialContainer")
     val content by animateColorAsState(if (on) colors.onSignal else colors.inkPrimary, spec, label = "dialContent")
     val ring by animateColorAsState(

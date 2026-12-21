@@ -16,8 +16,22 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // Kunci rilis opsional dari environment (CI). Tanpa itu, APK rilis memakai kunci debug agar tetap terpasang.
+        val keystore = System.getenv("NODEV_KEYSTORE_FILE")
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("NODEV_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NODEV_KEY_ALIAS")
+                keyPassword = System.getenv("NODEV_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
