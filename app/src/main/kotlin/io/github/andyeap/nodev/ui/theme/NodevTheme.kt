@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
-/** Akses token tema nodev dari composable mana pun. */
 object NodevTheme {
     val colors: NodevColors
         @Composable @ReadOnlyComposable get() = LocalNodevColors.current

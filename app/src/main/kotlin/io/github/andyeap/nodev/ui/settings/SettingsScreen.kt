@@ -1,6 +1,8 @@
 package io.github.andyeap.nodev.ui.settings
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +25,7 @@ import io.github.andyeap.nodev.ui.components.NodevButtonStyle
 import io.github.andyeap.nodev.ui.components.NodevIconButton
 import io.github.andyeap.nodev.ui.components.NodevIcons
 import io.github.andyeap.nodev.ui.components.NodevScreen
+import io.github.andyeap.nodev.ui.components.nodevFocusRing
 import io.github.andyeap.nodev.ui.components.NodevSwitchTrack
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -47,8 +51,8 @@ fun SettingsScreen(
                 modifier = Modifier.padding(start = dimens.space2),
             )
         }
-        SwitchRow(R.string.debugging_sync_title, R.string.debugging_sync_body, ui.debuggingSync, onDebuggingSyncChange)
-        SwitchRow(R.string.adb_restore_title, R.string.adb_restore_body, ui.adbRestore, onAdbRestoreChange)
+        SettingsSwitchRow(R.string.debugging_sync_title, R.string.debugging_sync_body, ui.debuggingSync, onDebuggingSyncChange)
+        SettingsSwitchRow(R.string.adb_restore_title, R.string.adb_restore_body, ui.adbRestore, onAdbRestoreChange)
         Card {
             Text(stringResource(R.string.setup_grant_title), style = NodevTheme.typography.button, color = colors.inkPrimary)
             Text(
@@ -71,15 +75,27 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SwitchRow(title: Int, body: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SettingsSwitchRow(
+    title: Int,
+    body: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = NodevTheme.colors
     val dimens = NodevTheme.dimens
+    val shape = RoundedCornerShape(dimens.radiusLg)
+    val source = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(dimens.radiusLg))
+            .nodevFocusRing(source, shape)
+            .clip(shape)
             .background(colors.surface)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(
+                value = checked, interactionSource = source, indication = LocalIndication.current,
+                role = Role.Switch, onValueChange = onChange,
+            )
             .padding(dimens.space4),
         horizontalArrangement = Arrangement.spacedBy(dimens.space3),
         verticalAlignment = Alignment.CenterVertically,

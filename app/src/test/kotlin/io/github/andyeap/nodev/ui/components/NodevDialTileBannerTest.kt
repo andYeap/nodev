@@ -114,7 +114,7 @@ class NodevDialTileBannerTest {
     fun `aksi error banner berbahasa Indonesia`() {
         rule.setContent { NodevTheme { NodevErrorBanner("x", onRetry = {}, onDismiss = {}) } }
 
-        rule.onNodeWithText("Coba Lagi").assertIsDisplayed()
+        rule.onNodeWithText("Coba lagi").assertIsDisplayed()
         rule.onNodeWithText("Tutup").assertIsDisplayed()
     }
 

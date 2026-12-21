@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
-/** Lebar layar mulai dari sini memakai padding `24.dp` dan konten dibatasi [MAX_CONTENT_WIDTH]. */
 private val WIDE_BREAKPOINT = 600.dp
 private val MAX_CONTENT_WIDTH = 600.dp
 

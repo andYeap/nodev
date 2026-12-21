@@ -45,6 +45,7 @@ fun NodevButton(
             .defaultMinSize(minHeight = minHeight)
             .pressScale(source)
             .alpha(if (enabled) 1f else 0.4f)
+            .nodevFocusRing(source, shape)
             .clip(shape)
             .background(container)
             .then(

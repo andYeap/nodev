@@ -45,7 +45,6 @@ object NodevIcons {
         }
     }
 
-    /** Lingkaran info. */
     val Info: ImageVector by lazy {
         strokeIcon("Info") {
             moveTo(3f, 12f); arcToRelative(9f, 9f, 0f, true, true, 18f, 0f); arcToRelative(9f, 9f, 0f, true, true, -18f, 0f)
@@ -69,7 +68,6 @@ object NodevIcons {
         }
     }
 
-    /** Panah kembali. */
     val Back: ImageVector by lazy {
         strokeIcon("Back") {
             moveTo(19f, 12f); lineTo(5f, 12f)

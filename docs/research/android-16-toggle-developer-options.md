@@ -1,6 +1,6 @@
 # Riset Teknis: Toggle Developer Options di Android 16 (API 36) Tanpa Restart
 
-> **Ringkasan Eksekutif:** **Ya, memungkinkan.** Aplikasi utilitas Android dapat menyalakan dan mematikan `Developer Options` di Android 16 (API 36) secara terprogram tanpa memicu dialog restart dari Settings UI dengan memodifikasi `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` (`0`/`1`) menggunakan izin `android.permission.WRITE_SECURE_SETTINGS` yang diberikan sekali lewat `adb shell pm grant`. Namun, pendekatan ini **tidak otomatis menjalankan logika cleanup/reset** yang biasanya dilakukan oleh Settings UI (`onDeveloperOptionsDisabled()` pada tiap controller), sehingga flag terkait seperti `adb_enabled` dan `adb_wifi_enabled` harus ditangani secara eksplisit oleh aplikasi—dan perilaku proprietary OEM serta interaksi dengan Advanced Protection Mode (AAPM) tetap perlu diverifikasi langsung di perangkat target.
+> **Ringkasan Eksekutif:** **Ya, memungkinkan.** Aplikasi utilitas Android dapat menyalakan dan mematikan `Developer Options` di Android 16 (API 36) secara terprogram tanpa memicu dialog restart dari Settings UI dengan memodifikasi `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` (`0`/`1`) menggunakan izin `android.permission.WRITE_SECURE_SETTINGS` yang diberikan sekali lewat `adb shell pm grant`. Namun, pendekatan ini **tidak otomatis menjalankan logika cleanup/reset** yang biasanya dilakukan oleh Settings UI (`onDeveloperOptionsDisabled()` pada tiap controller), sehingga flag terkait seperti `adb_enabled` dan `adb_wifi_enabled` harus ditangani secara eksplisit oleh aplikasi, dan perilaku proprietary OEM serta interaksi dengan Advanced Protection Mode (AAPM) tetap perlu diverifikasi langsung di perangkat target.
 
 ---
 
@@ -16,9 +16,9 @@ Ketika user mematikan master switch Developer Options di Settings UI, method `di
 - **Bluetooth LE Audio hardware offload** (`BluetoothLeAudioHwOffloadPreferenceController`, property `persist.bluetooth.leaudio_offload.disabled`).
 - **NFC Snoop Log / NFC Verbose Vendor Log**.
 - **ANGLE sebagai system graphics driver** (`GraphicsDriverEnableAngleAsSystemDriverController`).
-- **16 KB page size mode** (`Enable16kUtils`), yaitu opsi developer untuk boot perangkat dengan ukuran halaman memori 16 KB (didokumentasikan untuk Android 15 QPR / Android 16 di [Android Developers — 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)).
+- **16 KB page size mode** (`Enable16kUtils`), yaitu opsi developer untuk boot perangkat dengan ukuran halaman memori 16 KB (didokumentasikan untuk Android 15 QPR / Android 16 di [Android Developers, 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)).
 
-Selain itu, beberapa opsi developer lain seperti **Memory Tagging Extension (MTE / `memtag`)** (`DevelopmentMemtagPagePreferenceController`) dan override Desktop Mode memiliki dialog reboot tersendiri (`RebootConfirmationDialogFragment` / `RebootConfirmationDialogHost`) saat diubah. Dokumentasi resmi [Android Developers — Arm MTE](https://developer.android.com/ndk/guides/arm-mte) menegaskan bahwa mengaktifkan MTE di Developer Options memerlukan reboot perangkat untuk menginisialisasi mode tag checking perangkat keras.
+Selain itu, beberapa opsi developer lain seperti **Memory Tagging Extension (MTE / `memtag`)** (`DevelopmentMemtagPagePreferenceController`) dan override Desktop Mode memiliki dialog reboot tersendiri (`RebootConfirmationDialogFragment` / `RebootConfirmationDialogHost`) saat diubah. Dokumentasi resmi [Android Developers, Arm MTE](https://developer.android.com/ndk/guides/arm-mte) menegaskan bahwa mengaktifkan MTE di Developer Options memerlukan reboot perangkat untuk menginisialisasi mode tag checking perangkat keras.
 
 Jika salah satu controller yang diperiksa `disableDeveloperOptions()` berada di luar nilai default, `DevelopmentSettingsDashboardFragment` tidak langsung mematikan Developer Options, melainkan menampilkan [`DisableDevSettingsDialogFragment`](https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/src/com/android/settings/development/DisableDevSettingsDialogFragment.java) (`DisableDevSettingsDialogFragment.show(this)`).
 
@@ -118,7 +118,7 @@ Jika aplikasi hanya menulis `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED = 0` s
 
 ### Apakah `adb shell pm grant WRITE_SECURE_SETTINGS` bertahan setelah Developer Options dimatikan dan perangkat di-restart?
 
-- Secara arsitektur permission Android, izin dengan flag `PROTECTION_FLAG_DEVELOPMENT` (termasuk `WRITE_SECURE_SETTINGS`) dikelola secara khusus oleh `PermissionManagerService` / `PermissionManagerServiceImpl` — bukan seperti runtime permission biasa yang bisa di-grant/revoke otomatis. Komentar/logika di AOSP menyatakan bahwa permission development dipertahankan status granted-nya berdasarkan status yang sudah tersimpan sebelumnya.
+- Secara arsitektur permission Android, izin dengan flag `PROTECTION_FLAG_DEVELOPMENT` (termasuk `WRITE_SECURE_SETTINGS`) dikelola secara khusus oleh `PermissionManagerService` / `PermissionManagerServiceImpl`: bukan seperti runtime permission biasa yang bisa di-grant/revoke otomatis. Komentar/logika di AOSP menyatakan bahwa permission development dipertahankan status granted-nya berdasarkan status yang sudah tersimpan sebelumnya.
 - Status grant tersebut disimpan di penyimpanan state permission sistem (persisten di disk), **tidak terikat pada nilai `DEVELOPMENT_SETTINGS_ENABLED` saat runtime**, sehingga tetap bertahan setelah Developer Options dimatikan maupun setelah perangkat di-restart (hilang hanya jika app di-uninstall, di-revoke via `pm revoke`, atau factory reset).
 - *Catatan jujur:* Potongan kode AOSP yang terindeks tidak menampilkan seluruh diff spesifik `android16-release` untuk `PermissionRegistry`; karena itu, verifikasi langsung pasca-disable dan pasca-reboot tetap dimasukkan ke checklist uji di bagian 5.
 
@@ -177,8 +177,8 @@ Karena mengotomatisasi klik pada UI Settings (`DevelopmentSettingsDashboardFragm
 2. **Komponen inti:**
    - **`DevOptionsRepository` (single source of truth):**
      - `hasWriteSecureSettingsPermission(): Boolean` (cek `ContextCompat.checkSelfPermission`).
-     - `readState(): DevOptionsState` — membaca `DEVELOPMENT_SETTINGS_ENABLED`, `ADB_ENABLED`, dan `ADB_WIFI_ENABLED` (default `0`).
-     - `setDeveloperOptionsEnabled(enabled: Boolean, syncDebuggingFlags: Boolean)` — menulis `DEVELOPMENT_SETTINGS_ENABLED`, dan (bila opsi aktif saat mematikan) ikut menulis `ADB_ENABLED = 0` dan `ADB_WIFI_ENABLED = 0`. Menangkap `SecurityException` dan mengembalikan hasil terstruktur (bukan crash).
+     - `readState(): DevOptionsState`: membaca `DEVELOPMENT_SETTINGS_ENABLED`, `ADB_ENABLED`, dan `ADB_WIFI_ENABLED` (default `0`).
+     - `setDeveloperOptionsEnabled(enabled: Boolean, syncDebuggingFlags: Boolean)`: menulis `DEVELOPMENT_SETTINGS_ENABLED`, dan (bila opsi aktif saat mematikan) ikut menulis `ADB_ENABLED = 0` dan `ADB_WIFI_ENABLED = 0`. Menangkap `SecurityException` dan mengembalikan hasil terstruktur (bukan crash).
      - Opsional: menyimpan status terakhir `adb_enabled` sebelum dimatikan jika user ingin fitur *restore* saat dinyalakan kembali (off-by-default demi keamanan).
    - **`DevOptionsTileService` (`TileService`):**
      - `onStartListening()`: baca state & perbarui status tile (`STATE_ACTIVE`, `STATE_INACTIVE`, atau `STATE_UNAVAILABLE` bila izin belum diberikan).
@@ -232,45 +232,45 @@ Sebelum merilis atau menetapkan perilaku default `nodev`, jalankan pengujian ber
 
 ## Daftar Sumber Primer
 
-1. **Android Open Source Project (AOSP) — `DevelopmentSettingsDashboardFragment.java` (`android16-release`):**  
+1. **Android Open Source Project (AOSP), `DevelopmentSettingsDashboardFragment.java` (`android16-release`):**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/android16-release/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
-2. **AOSP — `DevelopmentSettingsDashboardFragment.java` (`main`):**  
+2. **AOSP, `DevelopmentSettingsDashboardFragment.java` (`main`):**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
-3. **AOSP — `DisableDevSettingsDialogFragment.java`:**  
+3. **AOSP, `DisableDevSettingsDialogFragment.java`:**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/src/com/android/settings/development/DisableDevSettingsDialogFragment.java
-4. **AOSP — `development_settings.xml`:**  
+4. **AOSP, `development_settings.xml`:**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/res/xml/development_settings.xml
-5. **AOSP — `WirelessDebuggingPreferenceController.java`:**  
+5. **AOSP, `WirelessDebuggingPreferenceController.java`:**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/src/com/android/settings/development/WirelessDebuggingPreferenceController.java
-6. **AOSP — `AdbPreferenceController.java`:**  
+6. **AOSP, `AdbPreferenceController.java`:**  
    https://android.googlesource.com/platform/packages/apps/Settings/+/refs/heads/main/src/com/android/settings/development/AdbPreferenceController.java
-7. **AOSP — `DevelopmentSettingsEnabler.java`:**  
+7. **AOSP, `DevelopmentSettingsEnabler.java`:**  
    https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SettingsLib/src/com/android/settingslib/development/DevelopmentSettingsEnabler.java
-8. **AOSP — `core/res/AndroidManifest.xml` (`android16-release`, definisi `WRITE_SECURE_SETTINGS`):**  
+8. **AOSP, `core/res/AndroidManifest.xml` (`android16-release`, definisi `WRITE_SECURE_SETTINGS`):**  
    https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/AndroidManifest.xml
-9. **AOSP — `SettingsProvider.java`:**  
+9. **AOSP, `SettingsProvider.java`:**  
    https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
-10. **AOSP — `Settings.java`:**  
+10. **AOSP, `Settings.java`:**  
     https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/provider/Settings.java
-11. **AOSP — `AdbDebuggingManager.java`:**  
+11. **AOSP, `AdbDebuggingManager.java`:**  
     https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/adb/AdbDebuggingManager.java
-12. **AOSP — `DevicePolicyManager.java`:**  
+12. **AOSP, `DevicePolicyManager.java`:**  
     https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/app/admin/DevicePolicyManager.java
-13. **AOSP — `DevicePolicyManagerService.java`:**  
+13. **AOSP, `DevicePolicyManagerService.java`:**  
     https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
-14. **Android Developers — `Settings.Global` API Reference:**  
+14. **Android Developers, `Settings.Global` API Reference:**  
     https://developer.android.com/reference/android/provider/Settings.Global
-15. **Android Developers — `TileService` API Reference:**  
+15. **Android Developers, `TileService` API Reference:**  
     https://developer.android.com/reference/android/service/quicksettings/TileService
-16. **Android Developers — `DevicePolicyManager` API Reference:**  
+16. **Android Developers, `DevicePolicyManager` API Reference:**  
     https://developer.android.com/reference/android/app/admin/DevicePolicyManager
-17. **Android Developers — `UserManager` API Reference (`DISALLOW_DEBUGGING_FEATURES`):**  
+17. **Android Developers, `UserManager` API Reference (`DISALLOW_DEBUGGING_FEATURES`):**  
     https://developer.android.com/reference/android/os/UserManager
-18. **Android Developers — `AdvancedProtectionManager` API Reference:**  
+18. **Android Developers, `AdvancedProtectionManager` API Reference:**  
     https://developer.android.com/reference/android/security/advancedprotection/AdvancedProtectionManager
-19. **Android Developers — 16 KB page sizes:**  
+19. **Android Developers, 16 KB page sizes:**  
     https://developer.android.com/guide/practices/page-sizes
-20. **Android Developers — Arm Memory Tagging Extension (MTE):**  
+20. **Android Developers, Arm Memory Tagging Extension (MTE):**  
     https://developer.android.com/ndk/guides/arm-mte
-21. **Shizuku Official Documentation — Setup Guide (Wireless Debugging):**  
+21. **Shizuku Official Documentation, Setup Guide (Wireless Debugging):**  
     https://shizuku.rikka.app/guide/setup/

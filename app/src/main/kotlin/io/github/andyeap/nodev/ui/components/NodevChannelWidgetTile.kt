@@ -56,6 +56,7 @@ fun NodevChannelWidgetTile(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 132.dp)
             .pressScale(source)
+            .nodevFocusRing(source, RoundedCornerShape(dimens.radiusXl))
             .clip(RoundedCornerShape(dimens.radiusXl))
             .background(container)
             .toggleable(
