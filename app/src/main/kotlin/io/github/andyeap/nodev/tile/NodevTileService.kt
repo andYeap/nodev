@@ -9,13 +9,17 @@ import android.service.quicksettings.TileService
 import io.github.andyeap.nodev.MainActivity
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
+import io.github.andyeap.nodev.widget.NodevWidgetProvider
 
 /** Quick Settings Tile: membaca **Developer State** saat dilihat dan menjalankan **Soft Toggle** saat diketuk. */
 class NodevTileService : TileService() {
 
     private val logic by lazy { QuickTileLogic(AndroidPlatformGateway(this)) }
 
-    override fun onStartListening() = render()
+    override fun onStartListening() {
+        render()
+        NodevWidgetProvider.updateAll(this)
+    }
 
     override fun onClick() {
         logic.onClick(

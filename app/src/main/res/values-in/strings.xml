@@ -51,4 +51,17 @@
     <string name="tile_subtitle_on">Aktif</string>
     <string name="tile_subtitle_off">Mati</string>
     <string name="tile_subtitle_setup">Perlu Setup</string>
+
+    <string name="widget_toast_on">Developer Options aktif</string>
+    <string name="widget_toast_off">Developer Options mati</string>
+    <string name="widget_toast_failed">Perubahan gagal. Buka nodev untuk detailnya.</string>
+    <string name="widget_toast_setup">Perlu Setup</string>
+    <string name="widget_meta_adb_on">ADB ON</string>
+    <string name="widget_meta_adb_off">ADB OFF</string>
+    <string name="widget_label_circle">nodev · Lingkaran</string>
+    <string name="widget_label_capsule">nodev · Kapsul</string>
+    <string name="widget_label_dial">nodev · Dial</string>
+    <string name="widget_description_circle">Sakelar Developer Options, 1×1</string>
+    <string name="widget_description_capsule">Sakelar Developer Options dengan status ADB, 2×1</string>
+    <string name="widget_description_dial">Dial sakelar Developer Options, 2×2</string>
 </resources>
