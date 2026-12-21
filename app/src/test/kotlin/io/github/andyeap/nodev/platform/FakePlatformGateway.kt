@@ -8,6 +8,9 @@ class FakePlatformGateway(
     private val manufacturer: String = "Google",
 ) : PlatformGateway {
 
+    /** Kanal yang penulisannya diabaikan diam-diam, terlepas dari [silentlyBlocksWrites]. */
+    var blockedSettings: Set<GlobalSetting> = emptySet()
+
     private val values = mutableMapOf<GlobalSetting, Boolean>()
     private var policy = NodevPolicy()
     private var snapshot: AdbSnapshot? = null
@@ -20,7 +23,7 @@ class FakePlatformGateway(
 
     override fun write(setting: GlobalSetting, enabled: Boolean): WriteResult {
         if (!setupGranted) return WriteResult.NotGranted
-        if (!silentlyBlocksWrites) values[setting] = enabled
+        if (!silentlyBlocksWrites && setting !in blockedSettings) values[setting] = enabled
         return WriteResult.Written
     }
 

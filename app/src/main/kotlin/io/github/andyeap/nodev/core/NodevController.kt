@@ -44,32 +44,41 @@ class NodevController(private val gateway: PlatformGateway) {
         if (gateway.write(GlobalSetting.DevelopmentSettings, target) == WriteResult.NotGranted) {
             return ToggleOutcome.NeedsSetup
         }
-        if (gateway.read(GlobalSetting.DevelopmentSettings) != target) {
-            val error = if (gateway.isAdvancedProtectionActive()) PersistentError.Aapm else PersistentError.ReadAfterWrite
-            gateway.savePersistentError(error)
-            return ToggleOutcome.Failed(error, readState())
-        }
-        if (target) restoreAdb(policy) else syncAdb(policy, usbBefore)
-        gateway.clearPersistentError()
+        if (gateway.read(GlobalSetting.DevelopmentSettings) != target) return fail()
+        val channelsOk = if (target) restoreAdb(policy) else syncAdb(policy, usbBefore)
         gateway.requestSurfaceRefresh()
+        if (!channelsOk) return fail()
+        gateway.clearPersistentError()
         return ToggleOutcome.Applied(readState())
     }
 
-    /** OFF: **Debugging Sync** mematikan kanal debugging, **ADB Restore** mengingat status USB sebelumnya. */
-    private fun syncAdb(policy: NodevPolicy, usbBefore: Boolean) {
-        if (policy.adbRestore) gateway.saveAdbSnapshot(AdbSnapshot(usbBefore))
-        if (policy.debuggingSync) {
-            gateway.write(GlobalSetting.UsbDebugging, false)
-            gateway.write(GlobalSetting.WirelessDebugging, false)
-        }
+    private fun fail(): ToggleOutcome.Failed {
+        val error = if (gateway.isAdvancedProtectionActive()) PersistentError.Aapm else PersistentError.ReadAfterWrite
+        gateway.savePersistentError(error)
+        return ToggleOutcome.Failed(error, readState())
     }
 
-    /** ON: **ADB Restore** memulihkan USB Debugging saja; Wireless Debugging tidak pernah dinyalakan otomatis. */
-    private fun restoreAdb(policy: NodevPolicy) {
+    /**
+     * OFF: **Debugging Sync** mematikan kanal debugging, **ADB Restore** mengingat status USB sebelumnya.
+     * Mengembalikan `false` bila pembacaan ulang menunjukkan kanal tidak berubah.
+     */
+    private fun syncAdb(policy: NodevPolicy, usbBefore: Boolean): Boolean {
+        if (policy.adbRestore) gateway.saveAdbSnapshot(AdbSnapshot(usbBefore))
+        if (!policy.debuggingSync) return true
+        val channels = listOf(GlobalSetting.UsbDebugging, GlobalSetting.WirelessDebugging)
+        channels.forEach { gateway.write(it, false) }
+        return channels.none { gateway.read(it) }
+    }
+
+    /**
+     * ON: **ADB Restore** hanya menyalakan kembali USB Debugging yang sebelumnya aktif. Status mati tidak dipaksakan
+     * (agar pilihan pengguna tidak ditimpa) dan Wireless Debugging tidak pernah dinyalakan otomatis.
+     */
+    private fun restoreAdb(policy: NodevPolicy): Boolean {
         val snapshot = gateway.loadAdbSnapshot()
-        if (policy.adbRestore && snapshot != null) {
-            gateway.write(GlobalSetting.UsbDebugging, snapshot.usbDebugging)
-        }
         gateway.clearAdbSnapshot()
+        if (!policy.adbRestore || snapshot?.usbDebugging != true) return true
+        gateway.write(GlobalSetting.UsbDebugging, true)
+        return gateway.read(GlobalSetting.UsbDebugging)
     }
 }
