@@ -1,11 +1,14 @@
 package io.github.andyeap.nodev.platform
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import android.security.advancedprotection.AdvancedProtectionManager
+import android.service.quicksettings.TileService
+import io.github.andyeap.nodev.tile.NodevTileService
 
 /** Implementasi [PlatformGateway] di atas public Android SDK API. */
 class AndroidPlatformGateway(context: Context) : PlatformGateway {
@@ -71,8 +74,14 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
         prefs.edit().remove(KEY_ERROR).apply()
     }
 
-    /** Widget dan QS Tile belum ada (tiket #7 dan #8). */
-    override fun requestSurfaceRefresh() = Unit
+    /** Meminta QS Tile membaca ulang state. Widget menyusul di tiket #8. */
+    override fun requestSurfaceRefresh() {
+        try {
+            TileService.requestListeningState(context, ComponentName(context, NodevTileService::class.java))
+        } catch (_: RuntimeException) {
+            // Tile belum ditambahkan pengguna atau layanan sistem tidak tersedia; tidak kritis.
+        }
+    }
 
     private companion object {
         const val KEY_DEBUGGING_SYNC = "debugging_sync"

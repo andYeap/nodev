@@ -46,4 +46,9 @@
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle mempertahankan opsi developer low-level (16 KB page size, MTE, ANGLE, Bluetooth offload). Full Reset mematikan Developer Options lewat Pengaturan Android dan dapat me-restart perangkat.</string>
     <string name="action_open_developer_options">Buka Developer Options</string>
+
+    <string name="tile_subtitle_on_adb">Aktif • ADB ON</string>
+    <string name="tile_subtitle_on">Aktif</string>
+    <string name="tile_subtitle_off">Mati</string>
+    <string name="tile_subtitle_setup">Perlu Setup</string>
 </resources>
