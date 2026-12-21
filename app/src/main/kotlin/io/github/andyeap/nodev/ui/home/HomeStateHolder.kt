@@ -10,6 +10,8 @@ import io.github.andyeap.nodev.platform.DebugChannel
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.platform.PlatformGateway
 import io.github.andyeap.nodev.platform.WIRELESS_PEER_TTL_MILLIS
+import io.github.andyeap.nodev.platform.WirelessNotificationState
+import io.github.andyeap.nodev.platform.WirelessPeer
 import io.github.andyeap.nodev.ui.components.DialState
 import io.github.andyeap.nodev.ui.settings.SettingsStateHolder
 
@@ -98,6 +100,10 @@ class HomeStateHolder(
     /** Sisa umur TTL **WirelessPeer** yang sedang aktif, atau `null` bila tidak ada peer valid. */
     fun remainingWirelessTtlMillis(): Long? {
         val peer = gateway.loadWirelessPeer() ?: return null
+        return validPeerRemainingMillis(peer)
+    }
+
+    private fun validPeerRemainingMillis(peer: WirelessPeer): Long? {
         val age = gateway.nowMillis() - peer.lastSeenMillis
         if (age < 0L || age > WIRELESS_PEER_TTL_MILLIS) return null
         return WIRELESS_PEER_TTL_MILLIS - age
@@ -126,19 +132,21 @@ class HomeStateHolder(
             if (storedPeer != null) gateway.clearWirelessPeer()
             return WirelessConnectionState.Off
         }
-        val hasNotificationAccess = gateway.hasNotificationAccess()
-        val notificationActive = hasNotificationAccess && gateway.isWirelessNotificationActive()
-        if (hasNotificationAccess && !notificationActive) {
+        val notificationState = gateway.wirelessNotificationState()
+        if (notificationState == WirelessNotificationState.Inactive) {
             if (storedPeer != null) gateway.clearWirelessPeer()
             return WirelessConnectionState.Active
         }
         if (storedPeer != null) {
-            val age = gateway.nowMillis() - storedPeer.lastSeenMillis
-            if (age in 0L..WIRELESS_PEER_TTL_MILLIS) {
+            if (validPeerRemainingMillis(storedPeer) != null) {
                 return WirelessConnectionState.Connected(storedPeer.host)
             }
             gateway.clearWirelessPeer()
         }
-        return if (notificationActive) WirelessConnectionState.ConnectedGeneric else WirelessConnectionState.Active
+        return if (notificationState == WirelessNotificationState.Active) {
+            WirelessConnectionState.ConnectedGeneric
+        } else {
+            WirelessConnectionState.Active
+        }
     }
 }

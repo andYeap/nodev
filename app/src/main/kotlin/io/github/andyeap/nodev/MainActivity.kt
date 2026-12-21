@@ -66,6 +66,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openNotificationAccess() {
-        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
     }
 }

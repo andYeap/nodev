@@ -164,17 +164,17 @@ private fun WirelessChannelTile(
     onToggle: () -> Unit,
     modifier: Modifier,
 ) {
-    val status = when (connection) {
-        WirelessConnectionState.Off -> stringResource(R.string.tile_state_off)
-        WirelessConnectionState.Active -> stringResource(R.string.tile_state_on)
-        WirelessConnectionState.ConnectedGeneric -> stringResource(R.string.wireless_state_connected_generic)
-        is WirelessConnectionState.Connected -> connection.host
-    }
-    val stateDesc = when (connection) {
-        WirelessConnectionState.Off -> stringResource(R.string.tile_state_off)
-        WirelessConnectionState.Active -> stringResource(R.string.tile_state_on)
-        WirelessConnectionState.ConnectedGeneric -> stringResource(R.string.wireless_state_connected_generic)
-        is WirelessConnectionState.Connected -> stringResource(R.string.wireless_state_connected, connection.host)
+    val (status, stateDesc) = when (connection) {
+        WirelessConnectionState.Off ->
+            stringResource(R.string.dial_status_off) to stringResource(R.string.tile_state_off)
+        WirelessConnectionState.Active ->
+            stringResource(R.string.dial_status_on) to stringResource(R.string.tile_state_on)
+        WirelessConnectionState.ConnectedGeneric -> {
+            val text = stringResource(R.string.wireless_state_connected_generic)
+            text to text
+        }
+        is WirelessConnectionState.Connected ->
+            connection.host to stringResource(R.string.wireless_state_connected, connection.host)
     }
     NodevChannelWidgetTile(
         title = stringResource(R.string.channel_wireless),

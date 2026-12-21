@@ -111,11 +111,14 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
             .any { it == target }
     }
 
-    override fun isWirelessNotificationActive(): Boolean =
-        hasNotificationAccess() && prefs.getBoolean(KEY_WIRELESS_NOTIFICATION_ACTIVE, false)
+    override fun wirelessNotificationState(): WirelessNotificationState {
+        if (!hasNotificationAccess()) return WirelessNotificationState.Unknown
+        val raw = prefs.getString(KEY_WIRELESS_NOTIFICATION_STATE, null) ?: return WirelessNotificationState.Unknown
+        return WirelessNotificationState.entries.firstOrNull { it.name == raw } ?: WirelessNotificationState.Unknown
+    }
 
-    internal fun setWirelessNotificationActive(active: Boolean) {
-        prefs.edit().putBoolean(KEY_WIRELESS_NOTIFICATION_ACTIVE, active).apply()
+    internal fun setWirelessNotificationState(state: WirelessNotificationState) {
+        prefs.edit().putString(KEY_WIRELESS_NOTIFICATION_STATE, state.name).apply()
     }
 
     override fun nowMillis(): Long = System.currentTimeMillis()
@@ -124,7 +127,7 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
         val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == KEY_WIRELESS_PEER_HOST ||
                 key == KEY_WIRELESS_PEER_LAST_SEEN ||
-                key == KEY_WIRELESS_NOTIFICATION_ACTIVE
+                key == KEY_WIRELESS_NOTIFICATION_STATE
             ) {
                 listener()
             }
@@ -154,7 +157,7 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
         const val KEY_ERROR = "persistent_error"
         const val KEY_WIRELESS_PEER_HOST = "wireless_peer_host"
         const val KEY_WIRELESS_PEER_LAST_SEEN = "wireless_peer_last_seen"
-        const val KEY_WIRELESS_NOTIFICATION_ACTIVE = "wireless_notification_active"
+        const val KEY_WIRELESS_NOTIFICATION_STATE = "wireless_notification_state"
         const val KEY_ENABLED_NOTIFICATION_LISTENERS = "enabled_notification_listeners"
     }
 }

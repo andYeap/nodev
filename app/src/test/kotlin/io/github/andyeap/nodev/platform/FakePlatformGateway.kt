@@ -30,7 +30,7 @@ class FakePlatformGateway(
 
     var notificationAccess: Boolean = false
 
-    var wirelessNotificationActive: Boolean = false
+    var wirelessNotificationState: WirelessNotificationState = WirelessNotificationState.Unknown
 
     var surfaceRefreshCount = 0
         private set
@@ -90,7 +90,8 @@ class FakePlatformGateway(
 
     override fun hasNotificationAccess(): Boolean = notificationAccess
 
-    override fun isWirelessNotificationActive(): Boolean = wirelessNotificationActive
+    override fun wirelessNotificationState(): WirelessNotificationState =
+        if (!notificationAccess) WirelessNotificationState.Unknown else wirelessNotificationState
 
     override fun nowMillis(): Long = currentTimeMillis
 

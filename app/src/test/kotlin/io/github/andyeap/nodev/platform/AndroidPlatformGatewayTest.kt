@@ -132,21 +132,26 @@ class AndroidPlatformGatewayTest {
         val ours = ComponentName(app, WirelessDebuggingNotificationListener::class.java).flattenToString()
         Settings.Secure.putString(app.contentResolver, "enabled_notification_listeners", ours)
         val gateway = AndroidPlatformGateway(app)
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
         var calls = 0
         val unregister = gateway.observeWirelessPeerChanges { calls++ }
 
-        gateway.setWirelessNotificationActive(true)
-        assertTrue(AndroidPlatformGateway(app).isWirelessNotificationActive())
+        gateway.setWirelessNotificationState(WirelessNotificationState.Active)
+        assertEquals(WirelessNotificationState.Active, AndroidPlatformGateway(app).wirelessNotificationState())
         assertTrue("listener harus terpanggil saat status notifikasi aktif", calls >= 1)
 
         val afterOn = calls
-        gateway.setWirelessNotificationActive(false)
-        assertFalse(AndroidPlatformGateway(app).isWirelessNotificationActive())
+        gateway.setWirelessNotificationState(WirelessNotificationState.Inactive)
+        assertEquals(WirelessNotificationState.Inactive, AndroidPlatformGateway(app).wirelessNotificationState())
         assertTrue("listener harus terpanggil saat status notifikasi nonaktif", calls > afterOn)
 
-        gateway.setWirelessNotificationActive(true)
+        gateway.setWirelessNotificationState(WirelessNotificationState.Active)
         Settings.Secure.putString(app.contentResolver, "enabled_notification_listeners", "")
-        assertFalse("akses dicabut harus membuat isWirelessNotificationActive false", AndroidPlatformGateway(app).isWirelessNotificationActive())
+        assertEquals(
+            "akses dicabut harus membuat status notifikasi Unknown",
+            WirelessNotificationState.Unknown,
+            AndroidPlatformGateway(app).wirelessNotificationState(),
+        )
         unregister()
     }
 }

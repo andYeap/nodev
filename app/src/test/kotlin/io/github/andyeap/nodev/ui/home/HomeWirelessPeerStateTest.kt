@@ -3,6 +3,7 @@ package io.github.andyeap.nodev.ui.home
 import io.github.andyeap.nodev.platform.FakePlatformGateway
 import io.github.andyeap.nodev.platform.GlobalSetting
 import io.github.andyeap.nodev.platform.WIRELESS_PEER_TTL_MILLIS
+import io.github.andyeap.nodev.platform.WirelessNotificationState
 import io.github.andyeap.nodev.platform.WirelessPeer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -128,10 +129,10 @@ class HomeWirelessPeerStateTest {
     }
 
     @Test
-    fun `akses notifikasi aktif dan notifikasi hilang langsung menghapus peer basi dan kembali ke Active`() {
+    fun `akses notifikasi aktif dan status Inactive langsung menghapus peer basi dan kembali ke Active`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = true
-            wirelessNotificationActive = false
+            wirelessNotificationState = WirelessNotificationState.Inactive
             saveWirelessPeer(WirelessPeer("thinkpad", 100_000L))
         }
 
@@ -142,10 +143,24 @@ class HomeWirelessPeerStateTest {
     }
 
     @Test
+    fun `akses notifikasi aktif dengan status Unknown tidak menghapus peer wconnect valid`() {
+        val gateway = wirelessOnGateway(now = 100_000L).apply {
+            notificationAccess = true
+            wirelessNotificationState = WirelessNotificationState.Unknown
+            saveWirelessPeer(WirelessPeer("thinkpad", 100_000L))
+        }
+
+        val holder = HomeStateHolder(gateway) {}
+
+        assertEquals(WirelessConnectionState.Connected("thinkpad"), holder.ui.wirelessConnection)
+        assertEquals(WirelessPeer("thinkpad", 100_000L), gateway.loadWirelessPeer())
+    }
+
+    @Test
     fun `notifikasi sistem aktif tanpa peer valid menghasilkan ConnectedGeneric`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = true
-            wirelessNotificationActive = true
+            wirelessNotificationState = WirelessNotificationState.Active
         }
 
         val holder = HomeStateHolder(gateway) {}
@@ -157,7 +172,7 @@ class HomeWirelessPeerStateTest {
     fun `mode hybrid memprioritaskan nama PC dari wconnect saat notifikasi sistem juga aktif`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = true
-            wirelessNotificationActive = true
+            wirelessNotificationState = WirelessNotificationState.Active
             saveWirelessPeer(WirelessPeer("thinkpad", 100_000L))
         }
 
@@ -170,7 +185,7 @@ class HomeWirelessPeerStateTest {
     fun `mode hybrid turun ke ConnectedGeneric saat peer kedaluwarsa tapi notifikasi masih aktif`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = true
-            wirelessNotificationActive = true
+            wirelessNotificationState = WirelessNotificationState.Active
             saveWirelessPeer(WirelessPeer("thinkpad", 100_000L))
         }
         val holder = HomeStateHolder(gateway) {}
@@ -183,10 +198,10 @@ class HomeWirelessPeerStateTest {
     }
 
     @Test
-    fun `tanpa akses notifikasi status wirelessNotificationActive basi diabaikan`() {
+    fun `tanpa akses notifikasi status Active basi diabaikan karena gateway mengembalikan Unknown`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = false
-            wirelessNotificationActive = true
+            wirelessNotificationState = WirelessNotificationState.Active
         }
 
         val holder = HomeStateHolder(gateway) {}
@@ -198,7 +213,7 @@ class HomeWirelessPeerStateTest {
     fun `tanpa akses notifikasi peer wconnect tetap tampil normal`() {
         val gateway = wirelessOnGateway(now = 100_000L).apply {
             notificationAccess = false
-            wirelessNotificationActive = false
+            wirelessNotificationState = WirelessNotificationState.Inactive
             saveWirelessPeer(WirelessPeer("thinkpad", 100_000L))
         }
 

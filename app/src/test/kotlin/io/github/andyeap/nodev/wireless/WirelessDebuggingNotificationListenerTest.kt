@@ -12,9 +12,9 @@ import android.provider.Settings
 import android.service.notification.StatusBarNotification
 import androidx.test.core.app.ApplicationProvider
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
+import io.github.andyeap.nodev.platform.WirelessNotificationState
 import io.github.andyeap.nodev.platform.WirelessPeer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -29,16 +29,21 @@ class WirelessDebuggingNotificationListenerTest {
 
     private val app: Application = ApplicationProvider.getApplicationContext()
     private lateinit var gateway: AndroidPlatformGateway
-    private lateinit var service: WirelessDebuggingNotificationListener
+    private lateinit var service: TestableWirelessListener
+
+    class TestableWirelessListener : WirelessDebuggingNotificationListener() {
+        var activeNotificationsProvider: () -> Array<StatusBarNotification>? = { emptyArray() }
+        override fun getActiveNotifications(): Array<StatusBarNotification>? = activeNotificationsProvider()
+    }
 
     @Before
     fun setUp() {
         val listenerComponent = ComponentName(app, WirelessDebuggingNotificationListener::class.java).flattenToString()
         Settings.Secure.putString(app.contentResolver, "enabled_notification_listeners", listenerComponent)
         gateway = AndroidPlatformGateway(app)
-        gateway.setWirelessNotificationActive(false)
+        gateway.setWirelessNotificationState(WirelessNotificationState.Unknown)
         gateway.clearWirelessPeer()
-        service = Robolectric.buildService(WirelessDebuggingNotificationListener::class.java).create().get()
+        service = Robolectric.buildService(TestableWirelessListener::class.java).create().get()
     }
 
     private fun sbn(
@@ -83,6 +88,56 @@ class WirelessDebuggingNotificationListenerTest {
     }
 
     @Test
+    fun `onListenerConnected menetapkan Active bila ada notifikasi Wireless Debugging terhubung`() {
+        service.activeNotificationsProvider = {
+            arrayOf(sbn(packageName = "android", id = 62, title = "Wireless debugging connected"))
+        }
+
+        service.onListenerConnected()
+
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
+    }
+
+    @Test
+    fun `onListenerConnected menetapkan Inactive dan menghapus peer bila tidak ada notifikasi terhubung`() {
+        gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
+        service.activeNotificationsProvider = {
+            arrayOf(sbn(packageName = "android", id = 62, title = "Wireless debugging is on"))
+        }
+
+        service.onListenerConnected()
+
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
+        assertNull(gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `onListenerConnected menetapkan Unknown tanpa menghapus peer bila activeNotifications gagal atau null`() {
+        gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
+        service.activeNotificationsProvider = { throw SecurityException("not bound") }
+
+        service.onListenerConnected()
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
+        assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
+
+        service.activeNotificationsProvider = { null }
+        service.onListenerConnected()
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
+        assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `onListenerDisconnected menetapkan Unknown tanpa menghapus peer wconnect`() {
+        gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
+        gateway.setWirelessNotificationState(WirelessNotificationState.Active)
+
+        service.onListenerDisconnected()
+
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
+        assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
+    }
+
+    @Test
     fun `notifikasi sistem Wireless Debugging EN mengaktifkan status dan pelepasannya menghapus peer`() {
         val posted = sbn(
             packageName = "android",
@@ -95,30 +150,30 @@ class WirelessDebuggingNotificationListenerTest {
         val unregister = gateway.observeWirelessPeerChanges { changes++ }
 
         service.onNotificationPosted(posted)
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
         assertNotNull(gateway.loadWirelessPeer())
         assertTrue(changes >= 1)
 
         val afterPost = changes
         service.onNotificationRemoved(posted)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
         assertNull(gateway.loadWirelessPeer())
         assertTrue(changes > afterPost)
         unregister()
     }
 
     @Test
-    fun `notifikasi systemui bahasa Indonesia terdeteksi`() {
+    fun `notifikasi systemui bahasa Indonesia terdeteksi hanya saat terhubung`() {
         val idNotification = sbn(
             packageName = "com.android.systemui",
             title = "Proses debug nirkabel terhubung",
             text = "Ketuk untuk menonaktifkan",
         )
         service.onNotificationPosted(idNotification)
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
 
         service.onNotificationRemoved(idNotification)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
 
         val shortIdNotification = sbn(
             packageName = "android",
@@ -126,20 +181,35 @@ class WirelessDebuggingNotificationListenerTest {
             text = "Tersambung ke jaringan",
         )
         service.onNotificationPosted(shortIdNotification)
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
     }
 
     @Test
-    fun `notifikasi sistem cocok lewat tag atau channelId adb wifi`() {
+    fun `notifikasi Wireless Debugging hanya aktif atau pairing tidak memicu Active`() {
+        val wirelessOn = sbn(packageName = "android", id = 1, title = "Wireless debugging is on")
+        val debugAktif = sbn(packageName = "com.android.systemui", id = 2, title = "Debug nirkabel aktif")
+        val pairDevice = sbn(packageName = "android", id = 3, title = "Wireless debugging", text = "Pair device with pairing code")
+        val disconnected = sbn(packageName = "android", id = 4, title = "Wireless debugging disconnected")
+        val channelActiveOnly = sbn(packageName = "com.android.systemui", id = 5, channelId = "adb_wifi_status", title = "Active")
+        val notConnected = sbn(packageName = "android", id = 6, title = "Wireless debugging not connected")
+
+        listOf(wirelessOn, debugAktif, pairDevice, disconnected, channelActiveOnly, notConnected).forEach {
+            service.onNotificationPosted(it)
+            assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
+        }
+    }
+
+    @Test
+    fun `notifikasi sistem cocok lewat tag atau channelId adb wifi bila memuat penanda terhubung`() {
         val byTag = sbn(packageName = "android", tag = "adb_wifi", title = "Connected")
         service.onNotificationPosted(byTag)
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
         service.onNotificationRemoved(byTag)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
 
-        val byChannel = sbn(packageName = "com.android.systemui", channelId = "adb_wifi_status", title = "Active")
+        val byChannel = sbn(packageName = "com.android.systemui", channelId = "adb_wifi_status", title = "Terhubung")
         service.onNotificationPosted(byChannel)
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
     }
 
     @Test
@@ -154,11 +224,11 @@ class WirelessDebuggingNotificationListenerTest {
         )
 
         service.onNotificationPosted(thirdParty)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
         assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
 
         service.onNotificationRemoved(thirdParty)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
         assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
     }
 
@@ -170,24 +240,49 @@ class WirelessDebuggingNotificationListenerTest {
         service.onNotificationPosted(usb)
         service.onNotificationPosted(wifi)
 
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Unknown, gateway.wirelessNotificationState())
     }
 
     @Test
     fun `pelepasan salah satu notifikasi saat notifikasi lain masih aktif tidak mematikan status`() {
         val first = sbn(packageName = "android", id = 1, title = "Wireless debugging connected")
-        val second = sbn(packageName = "com.android.systemui", id = 2, title = "Debug nirkabel aktif")
+        val second = sbn(packageName = "com.android.systemui", id = 2, title = "Debug nirkabel terhubung")
         gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
 
         service.onNotificationPosted(first)
         service.onNotificationPosted(second)
         service.onNotificationRemoved(first)
 
-        assertTrue(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
         assertNotNull(gateway.loadWirelessPeer())
 
         service.onNotificationRemoved(second)
-        assertFalse(gateway.isWirelessNotificationActive())
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
         assertNull(gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `notifikasi yang berubah dari terhubung ke hanya aktif memicu Inactive dan menghapus peer`() {
+        val connected = sbn(packageName = "android", id = 62, title = "Wireless debugging connected")
+        val onlyOn = sbn(packageName = "android", id = 62, title = "Wireless debugging is on")
+        gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
+
+        service.onNotificationPosted(connected)
+        assertEquals(WirelessNotificationState.Active, gateway.wirelessNotificationState())
+
+        service.onNotificationPosted(onlyOn)
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
+        assertNull(gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `saat sudah Inactive notifikasi non-wireless tidak menghapus peer wconnect baru`() {
+        gateway.setWirelessNotificationState(WirelessNotificationState.Inactive)
+        gateway.saveWirelessPeer(WirelessPeer("thinkpad", 50_000L))
+        val wifiOnly = sbn(packageName = "com.android.systemui", id = 10, channelId = "wifi_status", title = "Connected to Wi-Fi")
+
+        service.onNotificationRemoved(wifiOnly)
+        assertEquals(WirelessNotificationState.Inactive, gateway.wirelessNotificationState())
+        assertEquals(WirelessPeer("thinkpad", 50_000L), gateway.loadWirelessPeer())
     }
 }

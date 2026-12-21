@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
+import io.github.andyeap.nodev.platform.GlobalSetting
 import io.github.andyeap.nodev.platform.WirelessPeer
 import java.util.Locale
 
@@ -18,12 +19,25 @@ class WirelessPeerReceiver : BroadcastReceiver() {
         val gateway = AndroidPlatformGateway(context)
         when (intent.getStringExtra(EXTRA_STATE)?.trim()?.lowercase(Locale.ROOT)) {
             STATE_CONNECTED -> {
-                val host = intent.getStringExtra(EXTRA_HOST)?.trim().orEmpty()
+                if (!gateway.read(GlobalSetting.DevelopmentSettings) || !gateway.read(GlobalSetting.WirelessDebugging)) {
+                    gateway.clearWirelessPeer()
+                    return
+                }
+                val host = sanitizeHost(intent.getStringExtra(EXTRA_HOST))
                 if (host.isBlank()) return
                 gateway.saveWirelessPeer(WirelessPeer(host = host, lastSeenMillis = gateway.nowMillis()))
             }
             STATE_DISCONNECTED -> gateway.clearWirelessPeer()
         }
+    }
+
+    private fun sanitizeHost(raw: String?): String {
+        if (raw == null) return ""
+        return raw
+            .filterNot { it.isISOControl() }
+            .trim()
+            .take(MAX_HOST_LENGTH)
+            .trim()
     }
 
     companion object {
@@ -32,5 +46,6 @@ class WirelessPeerReceiver : BroadcastReceiver() {
         const val EXTRA_HOST = "host"
         const val STATE_CONNECTED = "connected"
         const val STATE_DISCONNECTED = "disconnected"
+        const val MAX_HOST_LENGTH = 64
     }
 }

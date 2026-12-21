@@ -4,13 +4,16 @@ import android.Manifest
 import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
+import io.github.andyeap.nodev.platform.GlobalSetting
 import io.github.andyeap.nodev.platform.WirelessPeer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,6 +22,16 @@ import org.robolectric.RobolectricTestRunner
 class WirelessPeerReceiverTest {
 
     private val app: Application = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun setUp() {
+        setWirelessFlags(developerOptions = true, wirelessDebugging = true)
+    }
+
+    private fun setWirelessFlags(developerOptions: Boolean, wirelessDebugging: Boolean) {
+        Settings.Global.putInt(app.contentResolver, GlobalSetting.DevelopmentSettings.key, if (developerOptions) 1 else 0)
+        Settings.Global.putInt(app.contentResolver, GlobalSetting.WirelessDebugging.key, if (wirelessDebugging) 1 else 0)
+    }
 
     private fun statusIntent(
         action: String = WirelessPeerReceiver.ACTION_WIRELESS_PEER_STATUS,
@@ -55,11 +68,45 @@ class WirelessPeerReceiverTest {
     }
 
     @Test
-    fun `broadcast connected dengan host kosong atau hilang diabaikan tanpa menghapus peer lama`() {
+    fun `broadcast connected ditolak dan menghapus peer bila Developer Options atau Wireless Debugging mati`() {
+        val gateway = AndroidPlatformGateway(app)
+
+        gateway.saveWirelessPeer(WirelessPeer("existing-pc", 50_000L))
+        setWirelessFlags(developerOptions = false, wirelessDebugging = true)
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = "work-laptop"))
+        assertNull(gateway.loadWirelessPeer())
+
+        gateway.saveWirelessPeer(WirelessPeer("existing-pc", 50_000L))
+        setWirelessFlags(developerOptions = true, wirelessDebugging = false)
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = "work-laptop"))
+        assertNull(gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `broadcast connected membersihkan karakter kontrol dan membatasi panjang host maksimal 64`() {
+        val gateway = AndroidPlatformGateway(app)
+
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = "  work\n\r\tlaptop\u0000  "))
+        assertEquals("worklaptop", gateway.loadWirelessPeer()?.host)
+
+        val longHost = "a".repeat(80)
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = longHost))
+        assertEquals("a".repeat(WirelessPeerReceiver.MAX_HOST_LENGTH), gateway.loadWirelessPeer()?.host)
+
+        val trailingSpaceAfterTruncate = "a".repeat(63) + "   " + "b".repeat(10)
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = trailingSpaceAfterTruncate))
+        assertEquals("a".repeat(63), gateway.loadWirelessPeer()?.host)
+    }
+
+    @Test
+    fun `broadcast connected dengan host kosong atau hanya karakter kontrol diabaikan tanpa menghapus peer lama`() {
         val gateway = AndroidPlatformGateway(app)
         gateway.saveWirelessPeer(WirelessPeer("existing-pc", 50_000L))
 
         WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = "   "))
+        assertEquals(WirelessPeer("existing-pc", 50_000L), gateway.loadWirelessPeer())
+
+        WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = "\n\r\t\u0000"))
         assertEquals(WirelessPeer("existing-pc", 50_000L), gateway.loadWirelessPeer())
 
         WirelessPeerReceiver().onReceive(app, statusIntent(state = "connected", host = null))

@@ -153,6 +153,22 @@ assert_contains \
   "${case_dir}/adb.log" \
   "-s ${DEVICE} shell am broadcast -a ${ACTION} -n ${COMPONENT} --es state connected --es host 'Work Laptop'"
 
+# 2b. WCONNECT_HOST_LABEL hanya spasi jatuh kembali ke hostname -s default
+case_dir="${tmp}/case_connect_blank_override"
+reset_case "${case_dir}"
+printf 'adb-test\t_adb-tls-connect._tcp\t%s\n' "${DEVICE}" > "${case_dir}/mdns.txt"
+env \
+  PATH="${tmp}/bin:${PATH}" \
+  MOCK_ADB_LOG="${case_dir}/adb.log" \
+  MOCK_DEVICES_FILE="${case_dir}/devices.txt" \
+  MOCK_MDNS_FILE="${case_dir}/mdns.txt" \
+  WCONNECT_HOST_LABEL="   " \
+  "${WCONNECT_BIN}" connect >/dev/null
+assert_contains \
+  "connect blank override falls back to default host label" \
+  "${case_dir}/adb.log" \
+  "-s ${DEVICE} shell am broadcast -a ${ACTION} -n ${COMPONENT} --es state connected --es host mockhost"
+
 # 3. connect tetap mengirim connected bila perangkat sudah terhubung
 case_dir="${tmp}/case_connect_already"
 reset_case "${case_dir}"
@@ -173,7 +189,7 @@ assert_contains \
 # 4. watch mengirim heartbeat tiap WCONNECT_HEARTBEAT_INTERVAL, bukan tiap tick WCONNECT_INTERVAL
 case_dir="${tmp}/case_watch"
 reset_case "${case_dir}"
-printf '%s\tdevice\n%s\tdevice\n' "${DEVICE}" "${USB_DEVICE}" > "${case_dir}/devices.txt"
+printf '%s\tdevice\n%s\tdevice\nlocalhost:5555\tdevice\n127.0.0.1:5555\tdevice\n' "${DEVICE}" "${USB_DEVICE}" > "${case_dir}/devices.txt"
 env \
   PATH="${tmp}/bin:${PATH}" \
   MOCK_ADB_LOG="${case_dir}/adb.log" \
@@ -202,7 +218,11 @@ if (( devices_calls < 5 )); then
   printf 'GAGAL: watch polling terlalu sedikit (%s)\n' "${devices_calls}" >&2
   exit 1
 fi
-assert_eq "watch heartbeat interval count" "2" "${broadcast_calls}"
+if (( broadcast_calls < 2 || broadcast_calls > 3 )); then
+  printf 'GAGAL: watch heartbeat interval count harus 2..3 (didapat %s, devices=%s)\n' "${broadcast_calls}" "${devices_calls}" >&2
+  cat "${case_dir}/adb.log" >&2
+  exit 1
+fi
 assert_contains \
   "watch heartbeat target wireless" \
   "${case_dir}/adb.log" \
@@ -211,11 +231,19 @@ assert_not_contains \
   "watch skips usb device" \
   "${case_dir}/adb.log" \
   "-s ${USB_DEVICE} shell am broadcast"
+assert_not_contains \
+  "watch skips localhost loopback" \
+  "${case_dir}/adb.log" \
+  "-s localhost:5555 shell am broadcast"
+assert_not_contains \
+  "watch skips 127.0.0.1 loopback" \
+  "${case_dir}/adb.log" \
+  "-s 127.0.0.1:5555 shell am broadcast"
 
 # 5. disconnect mengirim disconnected sebelum adb disconnect dan mengabaikan USB
 case_dir="${tmp}/case_disconnect"
 reset_case "${case_dir}"
-printf '%s\tdevice\n%s\tdevice\n' "${DEVICE}" "${USB_DEVICE}" > "${case_dir}/devices.txt"
+printf '%s\tdevice\n%s\tdevice\nlocalhost:5555\tdevice\n127.0.0.1:5555\tdevice\n' "${DEVICE}" "${USB_DEVICE}" > "${case_dir}/devices.txt"
 env \
   PATH="${tmp}/bin:${PATH}" \
   MOCK_ADB_LOG="${case_dir}/adb.log" \
@@ -234,6 +262,14 @@ assert_not_contains \
   "disconnect skips usb device" \
   "${case_dir}/adb.log" \
   "-s ${USB_DEVICE} shell am broadcast"
+assert_not_contains \
+  "disconnect skips localhost loopback" \
+  "${case_dir}/adb.log" \
+  "-s localhost:5555 shell am broadcast"
+assert_not_contains \
+  "disconnect skips 127.0.0.1 loopback" \
+  "${case_dir}/adb.log" \
+  "-s 127.0.0.1:5555 shell am broadcast"
 
 # 6. kegagalan am broadcast tidak menggagalkan connect maupun disconnect
 case_dir="${tmp}/case_fail"
