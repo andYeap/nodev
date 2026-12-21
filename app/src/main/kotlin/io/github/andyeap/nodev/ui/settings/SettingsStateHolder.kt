@@ -10,7 +10,6 @@ import io.github.andyeap.nodev.platform.PlatformGateway
 data class SettingsUiState(
     val debuggingSync: Boolean,
     val adbRestore: Boolean,
-    val setupGranted: Boolean,
 )
 
 /** Membaca dan menyimpan kebijakan **Debugging Sync** dan **ADB Restore**. */
@@ -35,6 +34,6 @@ class SettingsStateHolder(private val gateway: PlatformGateway) {
 
     private fun read(): SettingsUiState {
         val policy = gateway.loadPolicy()
-        return SettingsUiState(policy.debuggingSync, policy.adbRestore, gateway.hasSetupGrant())
+        return SettingsUiState(policy.debuggingSync, policy.adbRestore)
     }
 }

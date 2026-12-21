@@ -16,7 +16,6 @@ class NodevTypographyTest {
     private val displayStyles: Map<String, TextStyle> = mapOf(
         "dialStatus" to t.dialStatus,
         "brand" to t.brand,
-        "title" to t.title,
     )
 
     private val monoStyles: Map<String, TextStyle> = mapOf(
@@ -24,6 +23,7 @@ class NodevTypographyTest {
         "eyebrow" to t.eyebrow,
         "readout" to t.readout,
         "button" to t.button,
+        "title" to t.title,
     )
 
     @Test
@@ -63,6 +63,14 @@ class NodevTypographyTest {
     fun `ukuran display sesuai skala DESIGN`() {
         assertEquals(36.sp, t.dialStatus.fontSize)
         assertEquals(22.sp, t.brand.fontSize)
-        assertEquals(16.sp, t.title.fontSize)
+        assertEquals(15.sp, t.title.fontSize)
+    }
+
+    @Test
+    fun `Doto hanya untuk teks display 22sp ke atas karena dot-matrix kecil terlalu tipis`() {
+        // Diukur pada ukuran ubin: tinta glyph Doto 600 di 15sp 0,175 vs JetBrains Mono SemiBold 0,371.
+        (displayStyles + monoStyles).filterValues { it.fontFamily == NodevFonts.Doto }.forEach { (name, style) ->
+            assertTrue("$name Doto di ${style.fontSize}", style.fontSize >= 22.sp)
+        }
     }
 }

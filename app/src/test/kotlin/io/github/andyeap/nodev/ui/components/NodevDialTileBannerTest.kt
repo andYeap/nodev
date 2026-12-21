@@ -35,7 +35,7 @@ class NodevDialTileBannerTest {
     private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
     @Test
-    fun `dial 220dp menampilkan status dan menjadi tombol`() {
+    fun `dial 220dp menampilkan status dan menjadi switch`() {
         var clicks = 0
         rule.setContent {
             NodevTheme { NodevPowerDial(DialState.On, onClick = { clicks++ }, modifier = Modifier.testTag("dial")) }
@@ -43,7 +43,7 @@ class NodevDialTileBannerTest {
 
         rule.onNodeWithTag("dial")
             .assertWidthIsEqualTo(220.dp).assertHeightIsEqualTo(220.dp)
-            .assert(hasRole(Role.Button))
+            .assert(hasRole(Role.Switch))
             .performClick()
 
         rule.onNodeWithText("ON").assertIsDisplayed()

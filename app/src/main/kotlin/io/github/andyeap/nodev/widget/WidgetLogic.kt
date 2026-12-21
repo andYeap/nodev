@@ -32,6 +32,6 @@ class WidgetLogic(private val gateway: PlatformGateway) {
     fun onTap(): TapFeedback = when (val outcome = controller.toggle()) {
         is ToggleOutcome.Applied -> TapFeedback.Toggled(outcome.state.developerOptions)
         ToggleOutcome.NeedsSetup -> TapFeedback.NeedsSetup
-        is ToggleOutcome.Failed -> TapFeedback.Failed
+        is ToggleOutcome.Failed, ToggleOutcome.DeveloperOptionsOff -> TapFeedback.Failed
     }
 }

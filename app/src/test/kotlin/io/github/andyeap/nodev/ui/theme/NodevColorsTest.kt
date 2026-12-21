@@ -1,6 +1,7 @@
 package io.github.andyeap.nodev.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -45,6 +46,7 @@ class NodevColorsTest {
                 "warning/warningSurface" to (c.warning to c.warningSurface),
                 "error/errorSurface" to (c.error to c.errorSurface),
                 "info/infoSurface" to (c.info to c.infoSurface),
+                "warning/canvas" to (c.warning to c.canvas),
             )
             textPairs.forEach { (pair, colors) ->
                 val ratio = contrast(colors.first, colors.second)
@@ -72,5 +74,15 @@ class NodevColorsTest {
             return if (s <= 0.03928) s / 12.92 else ((s + 0.055) / 1.055).pow(2.4)
         }
         return 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
+    }
+
+    @Test
+    fun `cincin dial OFF dan garis switch OFF lulus 3 banding 1 terhadap permukaan`() {
+        val alpha = NodevDimens().ringOffAlpha
+        palettes.forEach { (name, c) ->
+            val ring = c.inkMuted.copy(alpha = alpha).compositeOver(c.surface)
+            assertTrue("$name cincin ${contrast(ring, c.surface)}", contrast(ring, c.surface) >= 3.0)
+            assertTrue("$name garis switch ${contrast(c.inkMuted, c.surface)}", contrast(c.inkMuted, c.surface) >= 3.0)
+        }
     }
 }

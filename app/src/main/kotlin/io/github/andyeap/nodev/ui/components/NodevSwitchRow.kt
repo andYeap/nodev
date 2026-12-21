@@ -39,7 +39,7 @@ fun NodevSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space1)) {
-            Text(title, style = NodevTheme.typography.button, color = colors.inkPrimary)
+            Text(title, style = NodevTheme.typography.title, color = colors.inkPrimary)
             Text(body, style = NodevTheme.typography.readout, color = colors.inkSecondary)
         }
         NodevSwitchTrack(checked)

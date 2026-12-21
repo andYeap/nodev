@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
 enum class NodevButtonStyle { Primary, Secondary, Compact }
@@ -34,7 +33,7 @@ fun NodevButton(
     val colors = NodevTheme.colors
     val dimens = NodevTheme.dimens
     val shape = RoundedCornerShape(if (style == NodevButtonStyle.Compact) dimens.radiusMd else dimens.radiusPill)
-    val minHeight = if (style == NodevButtonStyle.Compact) 48.dp else 52.dp
+    val minHeight = if (style == NodevButtonStyle.Compact) dimens.buttonHeightCompact else dimens.buttonHeight
     val (container, content) = when (style) {
         NodevButtonStyle.Primary -> colors.activeSurface to colors.onActive
         NodevButtonStyle.Secondary, NodevButtonStyle.Compact -> colors.surface to colors.inkPrimary
@@ -44,7 +43,7 @@ fun NodevButton(
         modifier = modifier
             .defaultMinSize(minHeight = minHeight)
             .pressScale(source)
-            .alpha(if (enabled) 1f else 0.4f)
+            .alpha(if (enabled) 1f else dimens.disabledAlpha)
             .nodevFocusRing(if (style == NodevButtonStyle.Compact) dimens.radiusMd else dimens.radiusPill)
             .clip(shape)
             .background(container)

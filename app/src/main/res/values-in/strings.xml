@@ -21,9 +21,17 @@
     <string name="channel_wireless">WIRELESS</string>
     <string name="error_read_after_write">Android tidak menerapkan perubahan ini. Nilainya tetap seperti semula.</string>
     <string name="error_channels">Developer Options sudah berubah, tetapi USB atau Wireless Debugging belum mengikuti. Coba lagi untuk menyelesaikan.</string>
-    <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini.</string>
+    <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini. Matikan di pengaturan keamanan perangkat, lalu coba lagi.</string>
+    <string name="error_usb_write">Android tidak mengubah USB Debugging. Nilainya tetap seperti semula.</string>
+    <string name="error_wireless_write">Android tidak mengubah Wireless Debugging. Nilainya tetap seperti semula.</string>
+    <string name="home_state_on">Developer Options aktif</string>
+    <string name="home_state_off">Developer Options mati</string>
+    <string name="home_hint_turn_off">Ketuk untuk mematikan tanpa restart.</string>
+    <string name="home_hint_turn_on">Ketuk untuk menyalakan tanpa restart.</string>
+    <string name="setup_status_missing">Izin belum terdeteksi. Jalankan perintah di atas, lalu cek lagi.</string>
+    <string name="setup_status_copied">Perintah disalin.</string>
 
-    <string name="setup_title">SETUP</string>
+    <string name="setup_title">Setup satu kali</string>
     <string name="setup_body">Berikan izin sekali dari komputer lewat ADB. Izin bertahan setelah reboot.</string>
     <string name="action_copy_command">Salin perintah</string>
     <string name="action_check_permission">Cek izin</string>
@@ -43,7 +51,6 @@
     <string name="adb_restore_body">Ingat USB Debugging dan pulihkan saat Developer Options menyala. Wireless Debugging tidak pernah dipulihkan.</string>
     <string name="setup_grant_title">Setup Grant</string>
     <string name="setup_grant_granted">Diberikan</string>
-    <string name="setup_grant_missing">Belum diberikan</string>
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle mempertahankan opsi developer low-level (16 KB page size, MTE, ANGLE, Bluetooth offload). Full Reset mematikan Developer Options lewat Pengaturan Android dan dapat me-restart perangkat.</string>
     <string name="action_open_developer_options">Buka Developer Options</string>

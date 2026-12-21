@@ -13,7 +13,7 @@ import io.github.andyeap.nodev.R
 /** Pairing penuh dua font OFL-1.1 tanpa Sans-Serif (lihat `DESIGN.md` bagian 5). */
 @OptIn(ExperimentalTextApi::class)
 object NodevFonts {
-    /** Dot-matrix untuk display dan judul pendek. */
+    /** Dot-matrix untuk display (brand, status dial, judul layar), hanya dari 22sp ke atas. */
     val Doto: FontFamily = FontFamily(
         Font(R.font.doto_variable, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
         Font(R.font.doto_variable, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
@@ -40,9 +40,10 @@ object NodevTypography {
         fontFamily = NodevFonts.Doto, fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = 0.5.sp,
     )
+    /** Judul kartu dan ubin. Mono, bukan Doto: dot-matrix di bawah 22sp menutup kurang dari separuh tinta Mono. */
     val title = TextStyle(
-        fontFamily = NodevFonts.Doto, fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp, lineHeight = 22.sp,
+        fontFamily = NodevFonts.Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.6.sp, fontFeatureSettings = TABULAR_NUMBERS,
     )
     val body = TextStyle(
         fontFamily = NodevFonts.Mono, fontWeight = FontWeight.Normal,
