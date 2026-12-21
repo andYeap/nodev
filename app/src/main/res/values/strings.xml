@@ -21,4 +21,15 @@
     <string name="channel_wireless">WIRELESS</string>
     <string name="error_read_after_write">The change was blocked. The setting did not change.</string>
     <string name="error_aapm">Advanced Protection Mode blocked this change.</string>
+
+    <string name="setup_title">SETUP</string>
+    <string name="setup_body">Grant the permission once from a computer over ADB. It survives reboots.</string>
+    <string name="action_copy_command">Copy command</string>
+    <string name="action_check_permission">Check permission</string>
+    <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
+    <string name="tip_coloros_message">Enable Disable permission monitoring in Developer Options before running the command. You may need to toggle USB debugging again.</string>
+    <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
+    <string name="tip_xiaomi_message">Enable USB debugging (Security settings) in Developer Options first. It may need internet or a Mi account.</string>
+    <string name="tip_generic_title">ADB SETUP</string>
+    <string name="tip_generic_message">Enable USB debugging, connect the phone to a computer, then run the command above.</string>
 </resources>

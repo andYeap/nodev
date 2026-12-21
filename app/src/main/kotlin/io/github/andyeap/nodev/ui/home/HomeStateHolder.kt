@@ -25,6 +25,8 @@ class HomeStateHolder(
 ) {
     private val controller = NodevController(gateway)
 
+    val manufacturer: String get() = gateway.manufacturer()
+
     var ui by mutableStateOf(read())
         private set
 

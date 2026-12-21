@@ -2,7 +2,7 @@ package io.github.andyeap.nodev.platform
 
 /** Implementasi in-memory [PlatformGateway] untuk menguji perilaku tanpa perangkat. */
 class FakePlatformGateway(
-    private val setupGranted: Boolean = true,
+    var setupGranted: Boolean = true,
     private val silentlyBlocksWrites: Boolean = false,
     private val advancedProtectionActive: Boolean = false,
     private val manufacturer: String = "Google",

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.theme.NodevTheme
@@ -46,6 +47,7 @@ fun NodevPowerDial(
     state: DialState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    size: Dp = 220.dp,
 ) {
     val colors = NodevTheme.colors
     val on = state == DialState.On
@@ -79,7 +81,7 @@ fun NodevPowerDial(
 
     Box(
         modifier = modifier
-            .size(220.dp)
+            .size(size)
             .pressScale(source)
             .clip(CircleShape)
             .background(container)
@@ -90,7 +92,7 @@ fun NodevPowerDial(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(220.dp).clearAndSetSemantics { }) {
+        Canvas(Modifier.size(size).clearAndSetSemantics { }) {
             val stroke = 2.dp.toPx()
             inset(stroke) {
                 drawCircle(
