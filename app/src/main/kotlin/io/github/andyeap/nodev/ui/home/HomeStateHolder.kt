@@ -9,6 +9,7 @@ import io.github.andyeap.nodev.core.ToggleOutcome
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.platform.PlatformGateway
 import io.github.andyeap.nodev.ui.components.DialState
+import io.github.andyeap.nodev.ui.settings.SettingsStateHolder
 
 @Immutable
 data class HomeUiState(
@@ -25,6 +26,8 @@ class HomeStateHolder(
 ) {
     private val controller = NodevController(gateway)
 
+    val settings = SettingsStateHolder(gateway)
+
     val manufacturer: String get() = gateway.manufacturer()
 
     var ui by mutableStateOf(read())
@@ -32,6 +35,7 @@ class HomeStateHolder(
 
     fun refresh() {
         ui = read()
+        settings.refresh()
     }
 
     fun onDialClick() {

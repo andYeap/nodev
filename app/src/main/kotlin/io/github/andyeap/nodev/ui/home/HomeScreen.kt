@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -24,6 +25,8 @@ import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.ui.components.NodevChannelWidgetTile
 import io.github.andyeap.nodev.ui.components.NodevErrorBanner
+import io.github.andyeap.nodev.ui.components.NodevIconButton
+import io.github.andyeap.nodev.ui.components.NodevIcons
 import io.github.andyeap.nodev.ui.components.NodevPowerDial
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -51,12 +54,19 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(dimens.space6),
         ) {
-            Text(
-                text = stringResource(R.string.brand),
-                style = NodevTheme.typography.brand,
-                color = colors.inkPrimary,
-                modifier = Modifier.padding(top = dimens.space5),
-            )
+            Box(Modifier.fillMaxWidth().padding(top = dimens.space2).height(64.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.brand),
+                    style = NodevTheme.typography.brand,
+                    color = colors.inkPrimary,
+                )
+                NodevIconButton(
+                    icon = NodevIcons.Settings,
+                    contentDescription = stringResource(R.string.cd_settings),
+                    onClick = onOpenSettings,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
+            }
             NodevPowerDial(state = ui.dial, onClick = onToggle)
             ui.error?.let { error ->
                 NodevErrorBanner(

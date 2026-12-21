@@ -1,7 +1,9 @@
 package io.github.andyeap.nodev.core
 
 import androidx.compose.runtime.Immutable
+import io.github.andyeap.nodev.platform.AdbSnapshot
 import io.github.andyeap.nodev.platform.GlobalSetting
+import io.github.andyeap.nodev.platform.NodevPolicy
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.platform.PlatformGateway
 import io.github.andyeap.nodev.platform.WriteResult
@@ -35,18 +37,39 @@ class NodevController(private val gateway: PlatformGateway) {
     )
 
     fun toggle(): ToggleOutcome {
-        val target = !gateway.read(GlobalSetting.DevelopmentSettings)
+        val policy = gateway.loadPolicy()
+        val wasOn = gateway.read(GlobalSetting.DevelopmentSettings)
+        val usbBefore = gateway.read(GlobalSetting.UsbDebugging)
+        val target = !wasOn
         if (gateway.write(GlobalSetting.DevelopmentSettings, target) == WriteResult.NotGranted) {
             return ToggleOutcome.NeedsSetup
         }
-        val actual = readState()
-        if (actual.developerOptions != target) {
+        if (gateway.read(GlobalSetting.DevelopmentSettings) != target) {
             val error = if (gateway.isAdvancedProtectionActive()) PersistentError.Aapm else PersistentError.ReadAfterWrite
             gateway.savePersistentError(error)
-            return ToggleOutcome.Failed(error, actual)
+            return ToggleOutcome.Failed(error, readState())
         }
+        if (target) restoreAdb(policy) else syncAdb(policy, usbBefore)
         gateway.clearPersistentError()
         gateway.requestSurfaceRefresh()
-        return ToggleOutcome.Applied(actual)
+        return ToggleOutcome.Applied(readState())
+    }
+
+    /** OFF: **Debugging Sync** mematikan kanal debugging, **ADB Restore** mengingat status USB sebelumnya. */
+    private fun syncAdb(policy: NodevPolicy, usbBefore: Boolean) {
+        if (policy.adbRestore) gateway.saveAdbSnapshot(AdbSnapshot(usbBefore))
+        if (policy.debuggingSync) {
+            gateway.write(GlobalSetting.UsbDebugging, false)
+            gateway.write(GlobalSetting.WirelessDebugging, false)
+        }
+    }
+
+    /** ON: **ADB Restore** memulihkan USB Debugging saja; Wireless Debugging tidak pernah dinyalakan otomatis. */
+    private fun restoreAdb(policy: NodevPolicy) {
+        val snapshot = gateway.loadAdbSnapshot()
+        if (policy.adbRestore && snapshot != null) {
+            gateway.write(GlobalSetting.UsbDebugging, snapshot.usbDebugging)
+        }
+        gateway.clearAdbSnapshot()
     }
 }
