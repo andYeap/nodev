@@ -167,11 +167,13 @@ private fun WirelessChannelTile(
     val status = when (connection) {
         WirelessConnectionState.Off -> stringResource(R.string.tile_state_off)
         WirelessConnectionState.Active -> stringResource(R.string.tile_state_on)
+        WirelessConnectionState.ConnectedGeneric -> stringResource(R.string.wireless_state_connected_generic)
         is WirelessConnectionState.Connected -> connection.host
     }
     val stateDesc = when (connection) {
         WirelessConnectionState.Off -> stringResource(R.string.tile_state_off)
         WirelessConnectionState.Active -> stringResource(R.string.tile_state_on)
+        WirelessConnectionState.ConnectedGeneric -> stringResource(R.string.wireless_state_connected_generic)
         is WirelessConnectionState.Connected -> stringResource(R.string.wireless_state_connected, connection.host)
     }
     NodevChannelWidgetTile(

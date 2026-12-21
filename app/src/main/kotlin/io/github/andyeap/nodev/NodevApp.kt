@@ -23,6 +23,7 @@ fun NodevApp(
     holder: HomeStateHolder,
     onCopyCommand: (String) -> Unit,
     onOpenDeveloperOptions: () -> Unit = {},
+    onOpenNotificationAccess: () -> Unit = {},
 ) {
     val ui = holder.ui
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -51,6 +52,7 @@ fun NodevApp(
                 onDebuggingSyncChange = settings::onDebuggingSyncChange,
                 onAdbRestoreChange = settings::onAdbRestoreChange,
                 onOpenDeveloperOptions = onOpenDeveloperOptions,
+                onOpenNotificationAccess = onOpenNotificationAccess,
             )
         }
         else -> HomeScreen(

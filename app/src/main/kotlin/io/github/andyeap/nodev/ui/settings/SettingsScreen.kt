@@ -22,7 +22,7 @@ import io.github.andyeap.nodev.ui.components.NodevScreen
 import io.github.andyeap.nodev.ui.components.NodevSwitchRow
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
-/** Layar Pengaturan: kebijakan, status **Setup Grant** (selalu diberikan, sebab Setup menggantikan layar ini), dan **Full Reset**. */
+/** Layar Pengaturan: kebijakan, status **Setup Grant**, opsi **Akses Notifikasi**, dan **Full Reset**. */
 @Composable
 fun SettingsScreen(
     ui: SettingsUiState,
@@ -30,6 +30,7 @@ fun SettingsScreen(
     onDebuggingSyncChange: (Boolean) -> Unit,
     onAdbRestoreChange: (Boolean) -> Unit,
     onOpenDeveloperOptions: () -> Unit,
+    onOpenNotificationAccess: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = NodevTheme.colors
@@ -55,6 +56,21 @@ fun SettingsScreen(
         Card {
             Text(stringResource(R.string.setup_grant_title), style = NodevTheme.typography.title, color = colors.inkPrimary)
             Text(stringResource(R.string.setup_grant_granted), style = NodevTheme.typography.readout, color = colors.inkSecondary)
+        }
+        Card {
+            Text(stringResource(R.string.notification_access_title), style = NodevTheme.typography.title, color = colors.inkPrimary)
+            Text(
+                stringResource(if (ui.notificationAccessGranted) R.string.notification_access_enabled else R.string.notification_access_disabled),
+                style = NodevTheme.typography.readout,
+                color = colors.inkSecondary,
+            )
+            Text(stringResource(R.string.notification_access_body), style = NodevTheme.typography.body, color = colors.inkSecondary)
+            NodevButton(
+                stringResource(R.string.action_open_notification_access),
+                onOpenNotificationAccess,
+                Modifier.fillMaxWidth(),
+                style = NodevButtonStyle.Secondary,
+            )
         }
         Card {
             Text(stringResource(R.string.full_reset_title), style = NodevTheme.typography.title, color = colors.inkPrimary)

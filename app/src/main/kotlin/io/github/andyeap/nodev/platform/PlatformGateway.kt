@@ -105,6 +105,12 @@ interface PlatformGateway {
 
     fun clearWirelessPeer()
 
+    /** Apakah izin opsional **Akses Notifikasi** sedang aktif untuk layanan listener nodev. */
+    fun hasNotificationAccess(): Boolean
+
+    /** Apakah notifikasi sistem Wireless Debugging sedang terdeteksi aktif. */
+    fun isWirelessNotificationActive(): Boolean
+
     /** Waktu saat ini dalam milidetik untuk evaluasi TTL **WirelessPeer**. */
     fun nowMillis(): Long
 

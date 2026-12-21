@@ -11,6 +11,7 @@ import android.security.advancedprotection.AdvancedProtectionManager
 import android.service.quicksettings.TileService
 import io.github.andyeap.nodev.tile.NodevTileService
 import io.github.andyeap.nodev.widget.NodevWidgetProvider
+import io.github.andyeap.nodev.wireless.WirelessDebuggingNotificationListener
 
 /** Implementasi [PlatformGateway] di atas public Android SDK API. */
 class AndroidPlatformGateway(context: Context) : PlatformGateway {
@@ -102,11 +103,29 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
             .apply()
     }
 
+    override fun hasNotificationAccess(): Boolean {
+        val enabled = Settings.Secure.getString(context.contentResolver, KEY_ENABLED_NOTIFICATION_LISTENERS).orEmpty()
+        val target = ComponentName(context, WirelessDebuggingNotificationListener::class.java)
+        return enabled.split(':')
+            .mapNotNull { ComponentName.unflattenFromString(it.trim()) }
+            .any { it == target }
+    }
+
+    override fun isWirelessNotificationActive(): Boolean =
+        hasNotificationAccess() && prefs.getBoolean(KEY_WIRELESS_NOTIFICATION_ACTIVE, false)
+
+    internal fun setWirelessNotificationActive(active: Boolean) {
+        prefs.edit().putBoolean(KEY_WIRELESS_NOTIFICATION_ACTIVE, active).apply()
+    }
+
     override fun nowMillis(): Long = System.currentTimeMillis()
 
     override fun observeWirelessPeerChanges(listener: () -> Unit): () -> Unit {
         val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == KEY_WIRELESS_PEER_HOST || key == KEY_WIRELESS_PEER_LAST_SEEN) {
+            if (key == KEY_WIRELESS_PEER_HOST ||
+                key == KEY_WIRELESS_PEER_LAST_SEEN ||
+                key == KEY_WIRELESS_NOTIFICATION_ACTIVE
+            ) {
                 listener()
             }
         }
@@ -135,5 +154,7 @@ class AndroidPlatformGateway(context: Context) : PlatformGateway {
         const val KEY_ERROR = "persistent_error"
         const val KEY_WIRELESS_PEER_HOST = "wireless_peer_host"
         const val KEY_WIRELESS_PEER_LAST_SEEN = "wireless_peer_last_seen"
+        const val KEY_WIRELESS_NOTIFICATION_ACTIVE = "wireless_notification_active"
+        const val KEY_ENABLED_NOTIFICATION_LISTENERS = "enabled_notification_listeners"
     }
 }

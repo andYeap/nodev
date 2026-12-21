@@ -185,4 +185,46 @@ class HomeWirelessPeerUiTest {
         rule.onNodeWithText(wirelessTitle)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, expectedState))
     }
+
+    @Test
+    fun `ubin WIRELESS menampilkan Connected saat ConnectedGeneric`() {
+        render(
+            HomeUiState(
+                dial = DialState.On,
+                usbDebugging = false,
+                wirelessDebugging = true,
+                error = null,
+                wirelessConnection = WirelessConnectionState.ConnectedGeneric,
+            ),
+        )
+
+        val wirelessTitle = context.getString(R.string.channel_wireless)
+        val connectedText = context.getString(R.string.wireless_state_connected_generic)
+        rule.onNodeWithText(wirelessTitle)
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, connectedText))
+        rule.onNodeWithText(connectedText, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "in-w360dp-h800dp")
+    fun `ubin WIRELESS menampilkan Terhubung saat ConnectedGeneric berbahasa Indonesia`() {
+        render(
+            HomeUiState(
+                dial = DialState.On,
+                usbDebugging = false,
+                wirelessDebugging = true,
+                error = null,
+                wirelessConnection = WirelessConnectionState.ConnectedGeneric,
+            ),
+        )
+
+        val wirelessTitle = context.getString(R.string.channel_wireless)
+        val connectedText = context.getString(R.string.wireless_state_connected_generic)
+        assertEquals("Terhubung", connectedText)
+        rule.onNodeWithText(wirelessTitle)
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, connectedText))
+        rule.onNodeWithText(connectedText, useUnmergedTree = true).assertIsDisplayed()
+    }
 }

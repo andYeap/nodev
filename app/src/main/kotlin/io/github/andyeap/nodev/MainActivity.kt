@@ -46,7 +46,12 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             NodevTheme {
-                NodevApp(holder, onCopyCommand = ::copyToClipboard, onOpenDeveloperOptions = ::openDeveloperOptions)
+                NodevApp(
+                    holder,
+                    onCopyCommand = ::copyToClipboard,
+                    onOpenDeveloperOptions = ::openDeveloperOptions,
+                    onOpenNotificationAccess = ::openNotificationAccess,
+                )
             }
         }
     }
@@ -58,5 +63,9 @@ class MainActivity : ComponentActivity() {
 
     private fun openDeveloperOptions() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+    }
+
+    private fun openNotificationAccess() {
+        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 }
