@@ -54,6 +54,29 @@ object NodevIcons {
         }
     }
 
+    /** Gear sederhana (lingkaran pusat dan delapan gigi). */
+    val Settings: ImageVector by lazy {
+        strokeIcon("Settings") {
+            moveTo(9f, 12f); arcToRelative(3f, 3f, 0f, true, true, 6f, 0f); arcToRelative(3f, 3f, 0f, true, true, -6f, 0f)
+            moveTo(12f, 3f); lineTo(12f, 6f)
+            moveTo(12f, 18f); lineTo(12f, 21f)
+            moveTo(3f, 12f); lineTo(6f, 12f)
+            moveTo(18f, 12f); lineTo(21f, 12f)
+            moveTo(5.6f, 5.6f); lineTo(7.8f, 7.8f)
+            moveTo(16.2f, 16.2f); lineTo(18.4f, 18.4f)
+            moveTo(5.6f, 18.4f); lineTo(7.8f, 16.2f)
+            moveTo(16.2f, 7.8f); lineTo(18.4f, 5.6f)
+        }
+    }
+
+    /** Panah kembali. */
+    val Back: ImageVector by lazy {
+        strokeIcon("Back") {
+            moveTo(19f, 12f); lineTo(5f, 12f)
+            moveTo(11f, 6f); lineTo(5f, 12f); lineTo(11f, 18f)
+        }
+    }
+
     private fun PathBuilder.dot(cx: Float, cy: Float, r: Float) {
         moveTo(cx - r, cy)
         arcToRelative(r, r, 0f, true, true, 2 * r, 0f)

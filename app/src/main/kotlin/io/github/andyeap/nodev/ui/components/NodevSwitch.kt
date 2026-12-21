@@ -25,7 +25,6 @@ fun NodevSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = NodevTheme.colors
     val dimens = NodevTheme.dimens
     val source = remember { MutableInteractionSource() }
     Box(
@@ -43,19 +42,26 @@ fun NodevSwitch(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        NodevSwitchTrack(checked)
+    }
+}
+
+/** Visual saja (tanpa interaksi) agar bisa dipakai di dalam baris yang sudah `toggleable`. */
+@Composable
+fun NodevSwitchTrack(checked: Boolean, modifier: Modifier = Modifier) {
+    val colors = NodevTheme.colors
+    Box(
+        modifier = modifier
+            .width(52.dp)
+            .heightIn(min = 28.dp, max = 28.dp)
+            .background(if (checked) colors.activeSurface else colors.surfaceSubtle, CircleShape)
+            .padding(3.dp),
+        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
         Box(
-            modifier = Modifier
-                .width(52.dp)
-                .heightIn(min = 28.dp, max = 28.dp)
-                .background(if (checked) colors.activeSurface else colors.surfaceSubtle, CircleShape)
-                .padding(3.dp),
-            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-        ) {
-            Box(
-                Modifier
-                    .size(22.dp)
-                    .background(if (checked) colors.signalOnActive else colors.inkMuted, CircleShape),
-            )
-        }
+            Modifier
+                .size(22.dp)
+                .background(if (checked) colors.signalOnActive else colors.inkMuted, CircleShape),
+        )
     }
 }

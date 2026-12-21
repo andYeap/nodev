@@ -2,7 +2,9 @@ package io.github.andyeap.nodev
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,7 +30,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             NodevTheme {
-                NodevApp(holder, onCopyCommand = ::copyToClipboard)
+                NodevApp(holder, onCopyCommand = ::copyToClipboard, onOpenDeveloperOptions = ::openDeveloperOptions)
             }
         }
     }
@@ -36,5 +38,9 @@ class MainActivity : ComponentActivity() {
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(ClipboardManager::class.java)
         clipboard.setPrimaryClip(ClipData.newPlainText("nodev", text))
+    }
+
+    private fun openDeveloperOptions() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
     }
 }

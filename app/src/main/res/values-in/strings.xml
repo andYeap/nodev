@@ -32,4 +32,18 @@
     <string name="tip_xiaomi_message">Aktifkan USB debugging (Security settings) di Developer Options lebih dulu. Mungkin perlu internet atau akun Mi.</string>
     <string name="tip_generic_title">SETUP ADB</string>
     <string name="tip_generic_message">Aktifkan USB debugging, sambungkan ponsel ke komputer, lalu jalankan perintah di atas.</string>
+
+    <string name="cd_settings">Pengaturan</string>
+    <string name="cd_back">Kembali</string>
+    <string name="settings_title">PENGATURAN</string>
+    <string name="debugging_sync_title">Debugging Sync</string>
+    <string name="debugging_sync_body">Matikan USB dan Wireless Debugging bersama Developer Options.</string>
+    <string name="adb_restore_title">ADB Restore</string>
+    <string name="adb_restore_body">Ingat USB Debugging dan pulihkan saat Developer Options menyala. Wireless Debugging tidak pernah dipulihkan.</string>
+    <string name="setup_grant_title">Setup Grant</string>
+    <string name="setup_grant_granted">Aktif</string>
+    <string name="setup_grant_missing">Belum diberikan</string>
+    <string name="full_reset_title">FULL RESET</string>
+    <string name="full_reset_body">Soft Toggle mempertahankan opsi developer low-level (16 KB page size, MTE, ANGLE, Bluetooth offload). Full Reset mematikan Developer Options lewat Pengaturan Android dan dapat me-restart perangkat.</string>
+    <string name="action_open_developer_options">Buka Developer Options</string>
 </resources>
