@@ -1,5 +1,8 @@
 package io.github.andyeap.nodev.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,7 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,13 +49,17 @@ fun NodevPowerDial(
 ) {
     val colors = NodevTheme.colors
     val on = state == DialState.On
-    val container = if (on) colors.signalSurface else colors.surface
-    val content = if (on) colors.onSignal else colors.inkPrimary
-    val ring = when (state) {
-        DialState.On -> colors.onSignal.copy(alpha = 0.75f)
-        DialState.Off -> colors.inkMuted.copy(alpha = 0.35f)
-        DialState.Setup -> colors.warning
-    }
+    val spec = tween<Color>(durationMillis = 200, easing = FastOutSlowInEasing)
+    val container by animateColorAsState(if (on) colors.signalSurface else colors.surface, spec, label = "dialContainer")
+    val content by animateColorAsState(if (on) colors.onSignal else colors.inkPrimary, spec, label = "dialContent")
+    val ring by animateColorAsState(
+        when (state) {
+            DialState.On -> colors.onSignal.copy(alpha = 0.75f)
+            DialState.Off -> colors.inkMuted.copy(alpha = 0.35f)
+            DialState.Setup -> colors.warning
+        },
+        spec, label = "dialRing",
+    )
     val statusText = stringResource(
         when (state) {
             DialState.On -> R.string.dial_status_on
