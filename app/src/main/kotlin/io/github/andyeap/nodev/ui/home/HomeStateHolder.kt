@@ -18,6 +18,7 @@ import io.github.andyeap.nodev.ui.settings.SettingsStateHolder
 sealed interface WirelessConnectionState {
     data object Off : WirelessConnectionState
     data object Active : WirelessConnectionState
+    data object ConnectedGeneric : WirelessConnectionState
     data class Connected(val host: String) : WirelessConnectionState
 }
 
@@ -125,12 +126,19 @@ class HomeStateHolder(
             if (storedPeer != null) gateway.clearWirelessPeer()
             return WirelessConnectionState.Off
         }
-        if (storedPeer == null) return WirelessConnectionState.Active
-        val age = gateway.nowMillis() - storedPeer.lastSeenMillis
-        if (age < 0L || age > WIRELESS_PEER_TTL_MILLIS) {
-            gateway.clearWirelessPeer()
+        val hasNotificationAccess = gateway.hasNotificationAccess()
+        val notificationActive = hasNotificationAccess && gateway.isWirelessNotificationActive()
+        if (hasNotificationAccess && !notificationActive) {
+            if (storedPeer != null) gateway.clearWirelessPeer()
             return WirelessConnectionState.Active
         }
-        return WirelessConnectionState.Connected(storedPeer.host)
+        if (storedPeer != null) {
+            val age = gateway.nowMillis() - storedPeer.lastSeenMillis
+            if (age in 0L..WIRELESS_PEER_TTL_MILLIS) {
+                return WirelessConnectionState.Connected(storedPeer.host)
+            }
+            gateway.clearWirelessPeer()
+        }
+        return if (notificationActive) WirelessConnectionState.ConnectedGeneric else WirelessConnectionState.Active
     }
 }

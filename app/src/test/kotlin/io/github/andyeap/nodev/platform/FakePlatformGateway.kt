@@ -28,6 +28,10 @@ class FakePlatformGateway(
 
     var currentTimeMillis: Long = 0L
 
+    var notificationAccess: Boolean = false
+
+    var wirelessNotificationActive: Boolean = false
+
     var surfaceRefreshCount = 0
         private set
 
@@ -83,6 +87,10 @@ class FakePlatformGateway(
         wirelessPeer = null
         if (hadPeer) wirelessPeerListeners.toList().forEach { it() }
     }
+
+    override fun hasNotificationAccess(): Boolean = notificationAccess
+
+    override fun isWirelessNotificationActive(): Boolean = wirelessNotificationActive
 
     override fun nowMillis(): Long = currentTimeMillis
 

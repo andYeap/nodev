@@ -19,6 +19,7 @@
     <string name="brand">NODEV</string>
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
+    <string name="wireless_state_connected_generic">Terhubung</string>
     <string name="wireless_state_connected">Terhubung ke %1$s</string>
     <string name="error_read_after_write">Android tidak menerapkan perubahan ini. Nilainya tetap seperti semula.</string>
     <string name="error_channels">Developer Options sudah berubah, tetapi USB atau Wireless Debugging belum mengikuti. Coba lagi untuk menyelesaikan.</string>
@@ -52,6 +53,11 @@
     <string name="adb_restore_body">Ingat USB Debugging dan pulihkan saat Developer Options menyala. Wireless Debugging tidak pernah dipulihkan.</string>
     <string name="setup_grant_title">Setup Grant</string>
     <string name="setup_grant_granted">Diberikan</string>
+    <string name="notification_access_title">Akses Notifikasi</string>
+    <string name="notification_access_enabled">Aktif</string>
+    <string name="notification_access_disabled">Nonaktif</string>
+    <string name="notification_access_body">Opsional. Hanya memeriksa notifikasi sistem Wireless Debugging agar koneksi dari PC lain tampil Terhubung dan nama basi langsung hilang. Notifikasi aplikasi lain diabaikan.</string>
+    <string name="action_open_notification_access">Buka Akses Notifikasi</string>
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle mempertahankan opsi developer low-level (16 KB page size, MTE, ANGLE, Bluetooth offload). Full Reset mematikan Developer Options lewat Pengaturan Android dan dapat me-restart perangkat.</string>
     <string name="action_open_developer_options">Buka Developer Options</string>
