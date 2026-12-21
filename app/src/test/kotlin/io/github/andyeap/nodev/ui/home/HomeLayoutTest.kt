@@ -31,7 +31,6 @@ class HomeLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp")
     fun `layar tinggi menaruh dock di dasar dan dial di tengah ruang bebas`() {
         home()
 
@@ -58,7 +57,6 @@ class HomeLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp")
     fun `Home ON menjelaskan keadaan dan aksi dial`() {
         home(DialState.On)
 
@@ -67,7 +65,6 @@ class HomeLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp")
     fun `Home OFF menjelaskan keadaan dan aksi dial`() {
         home(DialState.Off)
 
@@ -76,7 +73,6 @@ class HomeLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp")
     fun `brand rata kiri dengan padding layar`() {
         home()
 
