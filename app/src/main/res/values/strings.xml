@@ -19,6 +19,7 @@
     <string name="brand">NODEV</string>
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
+    <string name="wireless_state_connected">Connected to %1$s</string>
     <string name="error_read_after_write">Android did not apply the change. The setting kept its old value.</string>
     <string name="error_channels">Developer Options changed, but USB or Wireless Debugging did not follow. Try again to finish.</string>
     <string name="error_aapm">Advanced Protection Mode blocked this change. Turn it off in your device\'s security settings, then try again.</string>

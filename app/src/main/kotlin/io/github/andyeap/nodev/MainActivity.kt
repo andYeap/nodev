@@ -19,6 +19,7 @@ import io.github.andyeap.nodev.ui.theme.NodevTheme
 class MainActivity : ComponentActivity() {
 
     private lateinit var holder: HomeStateHolder
+    private var stopObservingPeer: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,10 +28,21 @@ class MainActivity : ComponentActivity() {
             window.decorView.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
         }
         lifecycle.addObserver(
-            LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) {
-                    holder.refresh()
-                    NodevWidgetProvider.updateAll(this)
-                } },
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> {
+                        stopObservingPeer?.invoke()
+                        stopObservingPeer = holder.observeWirelessPeerChanges()
+                        holder.refresh()
+                        NodevWidgetProvider.updateAll(this)
+                    }
+                    Lifecycle.Event.ON_PAUSE -> {
+                        stopObservingPeer?.invoke()
+                        stopObservingPeer = null
+                    }
+                    else -> Unit
+                }
+            },
         )
         setContent {
             NodevTheme {

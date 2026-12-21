@@ -60,4 +60,47 @@ class AndroidPlatformGatewayTest {
     fun `kebijakan default saat belum pernah disimpan`() {
         assertEquals(NodevPolicy(debuggingSync = true, adbRestore = false), AndroidPlatformGateway(app).loadPolicy())
     }
+
+    @Test
+    fun `wireless peer bertahan lewat instance baru dan di-trim saat disimpan`() {
+        AndroidPlatformGateway(app).saveWirelessPeer(WirelessPeer("  devbox  ", 123_456L))
+
+        val fresh = AndroidPlatformGateway(app)
+        assertEquals(WirelessPeer("devbox", 123_456L), fresh.loadWirelessPeer())
+
+        fresh.clearWirelessPeer()
+        assertNull(AndroidPlatformGateway(app).loadWirelessPeer())
+    }
+
+    @Test
+    fun `wireless peer kosong atau timestamp tidak valid diabaikan`() {
+        val gateway = AndroidPlatformGateway(app)
+        gateway.saveWirelessPeer(WirelessPeer("   ", 1000L))
+        assertNull(gateway.loadWirelessPeer())
+
+        gateway.saveWirelessPeer(WirelessPeer("devbox", 0L))
+        assertNull(gateway.loadWirelessPeer())
+    }
+
+    @Test
+    fun `observeWirelessPeerChanges memanggil listener saat peer berubah dan berhenti setelah dilepas`() {
+        val gateway = AndroidPlatformGateway(app)
+        var calls = 0
+        val unregister = gateway.observeWirelessPeerChanges { calls++ }
+
+        gateway.saveWirelessPeer(WirelessPeer("devbox", 5_000L))
+        val afterSave = calls
+        assertTrue("listener harus terpanggil saat save, actual=$afterSave", afterSave >= 1)
+
+        gateway.savePolicy(NodevPolicy(debuggingSync = false, adbRestore = false))
+        assertEquals("perubahan policy tidak boleh memicu listener wireless peer", afterSave, calls)
+
+        gateway.clearWirelessPeer()
+        val afterClear = calls
+        assertTrue("listener harus terpanggil saat clear, actual=$afterClear", afterClear > afterSave)
+
+        unregister()
+        gateway.saveWirelessPeer(WirelessPeer("other", 9_000L))
+        assertEquals("listener tidak boleh terpanggil setelah dilepas", afterClear, calls)
+    }
 }
