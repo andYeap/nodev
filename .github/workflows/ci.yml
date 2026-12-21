@@ -17,8 +17,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Uji skrip bantu
         run: bash scripts/test-summary.test.sh
-      - name: Unit test, build debug, dan build release
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
+      - name: Unit test, lint, build debug, dan build release
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

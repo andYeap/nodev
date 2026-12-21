@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pemeriksaan penuh sebelum commit: tes unit + build debug + build release, lalu ringkasan hasil.
+# Pemeriksaan penuh sebelum commit: tes unit + lint + build debug + build release, lalu ringkasan hasil.
 # Berjalan dalam scope systemd dengan batas memori dan CPU bila tersedia, satu pekerjaan berat sekali jalan.
-# Pemakaian: scripts/check.sh [tugas-gradle...]   (default: :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease)
+# Pemakaian: scripts/check.sh [tugas-gradle...]   (default: :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,7 +18,7 @@ if [ "$available_kb" -gt 0 ] && [ "$available_kb" -lt 3145728 ]; then
 fi
 
 tasks=("$@")
-[ ${#tasks[@]} -gt 0 ] || tasks=(:app:testDebugUnitTest :app:assembleDebug :app:assembleRelease)
+[ ${#tasks[@]} -gt 0 ] || tasks=(:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease)
 
 wrap=()
 if command -v systemd-run >/dev/null; then
