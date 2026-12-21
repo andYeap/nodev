@@ -17,6 +17,8 @@ Istilah mengikuti `GLOSSARY.md`. Paket: `io.github.andyeap.nodev`.
 | 8 | Kondisi non-default | Bila ada opsi 16 KB page size / MTE / ANGLE non-default, jalankan **Soft Toggle** OFF. | Opsi tetap bertahan; kartu **Full Reset** menjelaskan cara mereset. |
 | 9 | Aplikasi sensitif (opsional) | Uji app yang peduli status debugging dengan hanya `development_settings_enabled=0` vs ketiganya `0`. | Catat perbedaan perilaku. |
 | 10 | Advanced Protection Mode | Aktifkan AAPM, lalu coba **Soft Toggle** dari Home, Tile, dan Widget. | Bila diblokir: **Persistent Error** (pesan AAPM) tampil dengan `Coba lagi` dan `Tutup`, termasuk error dari Tile/Widget saat app dibuka. |
+| 11 | Ubin kanal di Home | Dengan Developer Options ON, ketuk ubin **USB DEBUG** lalu **WIRELESS** (Wi-Fi tersambung). Matikan Developer Options dan ketuk ubin. | Ubin berbalik sesuai status nyata. Bila Wireless ditolak OS: **Persistent Error** khusus Wireless, **Coba lagi** hanya mengulang Wireless dan tidak mengubah Developer Options. Saat Developer Options OFF ubin redup dan tidak bisa diketuk. |
+| 12 | Font 200% dan cold start | Setel skala font 200%, buka Home, Setup, dan Pengaturan. Pada mode terang matikan app lalu buka dari launcher. | Teks status tetap di dalam dial, aksi banner dan Setup tidak terpotong, tidak ada kilatan latar gelap sebelum kanvas terang. |
 
 ## Tambahan untuk v1
 

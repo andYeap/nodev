@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -27,12 +28,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
-/** Ubin kanal dock `radius.xl`, tinggi min `132.dp`. Polarity flip ke `activeSurface` saat aktif. */
+/** Ubin kanal dock `radius.xl`, tinggi min `tileMinHeight`. Polarity flip ke `activeSurface` saat aktif; redup saat [enabled] `false`. */
 @Composable
 fun NodevChannelWidgetTile(
     title: String,
@@ -54,8 +53,9 @@ fun NodevChannelWidgetTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 132.dp)
+            .defaultMinSize(minHeight = dimens.tileMinHeight)
             .pressScale(source)
+            .alpha(if (enabled) 1f else dimens.mutedAlpha)
             .nodevFocusRing(dimens.radiusXl)
             .clip(RoundedCornerShape(dimens.radiusXl))
             .background(container)
@@ -73,11 +73,11 @@ fun NodevChannelWidgetTile(
                 colorFilter = ColorFilter.tint(content), modifier = Modifier.size(dimens.iconLg),
             )
             if (active) {
-                Box(Modifier.size(8.dp).background(colors.signalOnActive, CircleShape).clearAndSetSemantics { })
+                Box(Modifier.size(dimens.signalDot).background(colors.signalOnActive, CircleShape).clearAndSetSemantics { })
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space1)) {
-            Text(text = title, style = NodevTheme.typography.title.copy(fontSize = 15.sp), color = content)
+            Text(text = title, style = NodevTheme.typography.title, color = content)
             Text(text = status, style = NodevTheme.typography.readout, color = secondary)
         }
     }

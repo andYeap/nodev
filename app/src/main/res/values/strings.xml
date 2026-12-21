@@ -21,9 +21,17 @@
     <string name="channel_wireless">WIRELESS</string>
     <string name="error_read_after_write">Android did not apply the change. The setting kept its old value.</string>
     <string name="error_channels">Developer Options changed, but USB or Wireless Debugging did not follow. Try again to finish.</string>
-    <string name="error_aapm">Advanced Protection Mode blocked this change.</string>
+    <string name="error_aapm">Advanced Protection Mode blocked this change. Turn it off in your device\'s security settings, then try again.</string>
+    <string name="error_usb_write">Android did not change USB Debugging. It kept its old value.</string>
+    <string name="error_wireless_write">Android did not change Wireless Debugging. It kept its old value.</string>
+    <string name="home_state_on">Developer Options on</string>
+    <string name="home_state_off">Developer Options off</string>
+    <string name="home_hint_turn_off">Tap to turn off. No restart.</string>
+    <string name="home_hint_turn_on">Tap to turn on. No restart.</string>
+    <string name="setup_status_missing">Permission not detected yet. Run the command above, then check again.</string>
+    <string name="setup_status_copied">Command copied.</string>
 
-    <string name="setup_title">SETUP</string>
+    <string name="setup_title">One-time setup</string>
     <string name="setup_body">Grant the permission once from a computer over ADB. It survives reboots.</string>
     <string name="action_copy_command">Copy command</string>
     <string name="action_check_permission">Check permission</string>
@@ -43,7 +51,6 @@
     <string name="adb_restore_body">Remember USB Debugging and restore it when Developer Options turns on. Wireless Debugging is never restored.</string>
     <string name="setup_grant_title">Setup Grant</string>
     <string name="setup_grant_granted">Granted</string>
-    <string name="setup_grant_missing">Not granted</string>
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle keeps your low-level developer options (16 KB page size, MTE, ANGLE, Bluetooth offload). A Full Reset turns Developer Options off in Android Settings and can restart the device.</string>
     <string name="action_open_developer_options">Open Developer Options</string>

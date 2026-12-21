@@ -22,7 +22,7 @@ import io.github.andyeap.nodev.ui.components.NodevScreen
 import io.github.andyeap.nodev.ui.components.NodevSwitchRow
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
-/** Layar Pengaturan: kebijakan, status **Setup Grant**, dan kartu **Full Reset**. */
+/** Layar Pengaturan: kebijakan, status **Setup Grant** (selalu diberikan, sebab Setup menggantikan layar ini), dan **Full Reset**. */
 @Composable
 fun SettingsScreen(
     ui: SettingsUiState,
@@ -53,12 +53,8 @@ fun SettingsScreen(
             ui.adbRestore, onAdbRestoreChange,
         )
         Card {
-            Text(stringResource(R.string.setup_grant_title), style = NodevTheme.typography.button, color = colors.inkPrimary)
-            Text(
-                stringResource(if (ui.setupGranted) R.string.setup_grant_granted else R.string.setup_grant_missing),
-                style = NodevTheme.typography.readout,
-                color = if (ui.setupGranted) colors.inkSecondary else colors.warning,
-            )
+            Text(stringResource(R.string.setup_grant_title), style = NodevTheme.typography.title, color = colors.inkPrimary)
+            Text(stringResource(R.string.setup_grant_granted), style = NodevTheme.typography.readout, color = colors.inkSecondary)
         }
         Card {
             Text(stringResource(R.string.full_reset_title), style = NodevTheme.typography.title, color = colors.inkPrimary)

@@ -33,6 +33,28 @@ data class NodevDimens(
     /** Mulai lebar ini padding horizontal layar `space6` dan konten dibatasi [maxContentWidth] (`DESIGN.md` bagian 6). */
     val wideBreakpoint: Dp = 600.dp,
     val maxContentWidth: Dp = 600.dp,
+    val topBarHeight: Dp = 64.dp,
+    val dialSize: Dp = 220.dp,
+    val dialSizeCompact: Dp = 160.dp,
+    val tileMinHeight: Dp = 132.dp,
+    val signalDot: Dp = 8.dp,
+    val dotRingWidth: Dp = 2.dp,
+    val buttonHeight: Dp = 52.dp,
+    val buttonHeightCompact: Dp = 48.dp,
+    val switchWidth: Dp = 52.dp,
+    val switchHeight: Dp = 28.dp,
+    val switchThumb: Dp = 22.dp,
+    val switchInset: Dp = 3.dp,
+    /** Cincin dial: `ON` di atas Signal Red, `OFF` di atas permukaan netral (>= 3:1, diuji di `NodevColorsTest`). */
+    val ringOnAlpha: Float = 0.75f,
+    val ringOffAlpha: Float = 0.7f,
+    /** Kontrol nonaktif: tombol (`disabledAlpha`) dan ubin kanal yang tetap harus terbaca (`mutedAlpha`). */
+    val disabledAlpha: Float = 0.4f,
+    val mutedAlpha: Float = 0.6f,
+    /** Teks di dalam dial berukuran tetap, jadi skala font dibatasi (DESIGN bagian 9). */
+    val dialMaxFontScale: Float = 1.3f,
+    /** Di atas skala font ini dua aksi bersisian ditumpuk agar teks tidak terpotong. */
+    val stackActionsFontScale: Float = 1.3f,
     /** Matte Surface Stepping: tanpa blur shadow dan tanpa tonal elevation. */
     val elevation: Dp = 0.dp,
     val pressedScale: Float = 0.97f,

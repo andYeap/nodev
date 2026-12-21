@@ -7,6 +7,12 @@ enum class GlobalSetting(val key: String) {
     WirelessDebugging("adb_wifi_enabled"),
 }
 
+/** Kanal debugging yang bisa diubah sendiri dari Home. */
+enum class DebugChannel(val setting: GlobalSetting) {
+    Usb(GlobalSetting.UsbDebugging),
+    Wireless(GlobalSetting.WirelessDebugging),
+}
+
 enum class WriteResult {
     /** Perintah tulis diterima OS. Pembacaan ulang tetap wajib untuk memastikan nilainya. */
     Written,
@@ -24,8 +30,11 @@ data class NodevPolicy(
 /** Status USB Debugging yang diingat untuk **ADB Restore**. */
 data class AdbSnapshot(val usbDebugging: Boolean)
 
-/** Error yang tetap tampil sampai teratasi atau ditutup pengguna. */
-enum class PersistentError(val partial: Boolean) {
+/**
+ * Error yang tetap tampil sampai teratasi atau ditutup pengguna.
+ * [partial]: Developer Options sudah berubah, kanal belum. [channel]: kegagalan satu kanal yang diketuk sendiri.
+ */
+enum class PersistentError(val partial: Boolean, val channel: DebugChannel? = null) {
     /** Pembacaan ulang menunjukkan nilai tidak berubah setelah penulisan. */
     ReadAfterWrite(partial = false),
 
@@ -37,6 +46,18 @@ enum class PersistentError(val partial: Boolean) {
 
     /** Seperti [ChannelsReadAfterWrite], dengan Advanced Protection Mode aktif. */
     ChannelsAapm(partial = true),
+
+    /** USB Debugging tidak berubah setelah diketuk sendiri. */
+    UsbReadAfterWrite(partial = false, channel = DebugChannel.Usb),
+
+    /** Seperti [UsbReadAfterWrite], dengan Advanced Protection Mode aktif. */
+    UsbAapm(partial = false, channel = DebugChannel.Usb),
+
+    /** Wireless Debugging tidak berubah setelah diketuk sendiri. */
+    WirelessReadAfterWrite(partial = false, channel = DebugChannel.Wireless),
+
+    /** Seperti [WirelessReadAfterWrite], dengan Advanced Protection Mode aktif. */
+    WirelessAapm(partial = false, channel = DebugChannel.Wireless),
 }
 
 /** Batas antara logika inti nodev dan Android OS. */

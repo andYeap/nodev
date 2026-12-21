@@ -26,8 +26,9 @@ fun NodevApp(
     when {
         ui.dial == DialState.Setup -> SetupScreen(
             tip = OemTip.forManufacturer(holder.manufacturer),
+            checkMissing = ui.setupCheckMissing,
             onCopyCommand = { onCopyCommand(GRANT_COMMAND) },
-            onCheckPermission = holder::refresh,
+            onCheckPermission = holder::onCheckPermission,
         )
         showSettings -> {
             BackHandler { showSettings = false }
@@ -46,6 +47,7 @@ fun NodevApp(
             onRetry = holder::onRetryClick,
             onDismissError = holder::onDismissError,
             onOpenSettings = { showSettings = true },
+            onChannelToggle = holder::onChannelClick,
         )
     }
 }

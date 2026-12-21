@@ -17,9 +17,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Siklus **Persistent Error**: muncul, bertahan, Coba lagi, Tutup, dan pemicu luar. */
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w360dp-h800dp")
 class PersistentErrorCycleTest {
 
     @get:Rule
@@ -83,7 +85,7 @@ class PersistentErrorCycleTest {
         gateway.savePersistentError(PersistentError.Aapm)
         rule.runOnIdle { holder.refresh() }
 
-        rule.onNodeWithText("Advanced Protection Mode blocked this change.").assertIsDisplayed()
+        rule.onNodeWithText("Advanced Protection Mode blocked this change.", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -93,6 +95,6 @@ class PersistentErrorCycleTest {
 
         rule.onNodeWithContentDescription("Developer Options").performClick()
 
-        rule.onNodeWithText("Advanced Protection Mode blocked this change.").assertIsDisplayed()
+        rule.onNodeWithText("Advanced Protection Mode blocked this change.", substring = true).assertIsDisplayed()
     }
 }

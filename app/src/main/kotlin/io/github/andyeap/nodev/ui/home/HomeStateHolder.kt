@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.andyeap.nodev.core.NodevController
 import io.github.andyeap.nodev.core.ToggleOutcome
+import io.github.andyeap.nodev.platform.DebugChannel
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.platform.PlatformGateway
 import io.github.andyeap.nodev.ui.components.DialState
@@ -17,6 +18,8 @@ data class HomeUiState(
     val usbDebugging: Boolean,
     val wirelessDebugging: Boolean,
     val error: PersistentError?,
+    /** `true` hanya sesudah pengguna menekan "Cek izin" dan izin masih belum terdeteksi. */
+    val setupCheckMissing: Boolean = false,
 )
 
 /** Menjembatani layar Home dan [NodevController]. [onToggled] dipanggil hanya saat **Soft Toggle** berhasil (haptik). */
@@ -38,17 +41,36 @@ class HomeStateHolder(
         settings.refresh()
     }
 
+    /** "Cek izin" di layar Setup. Berbeda dari [refresh], hasilnya yang masih kosong ikut dilaporkan ke pengguna. */
+    fun onCheckPermission() {
+        val read = read()
+        ui = read.copy(setupCheckMissing = read.dial == DialState.Setup)
+        settings.refresh()
+    }
+
     fun onDialClick() {
         if (controller.toggle() is ToggleOutcome.Applied) onToggled()
         refresh()
     }
 
+    /** Ketuk ubin USB atau Wireless di Home. Haptik hanya saat perubahan terverifikasi. */
+    fun onChannelClick(channel: DebugChannel) {
+        if (controller.toggleChannel(channel) is ToggleOutcome.Applied) onToggled()
+        refresh()
+    }
+
     /**
-     * `Coba lagi` pada banner: setelah kegagalan kanal, Developer Options sudah berubah, jadi hanya langkah kanal
-     * yang diulang. Pada kegagalan lain state tidak berubah dan **Soft Toggle** diulang.
+     * `Coba lagi` pada banner mengulang langkah yang gagal saja: satu kanal (error kanal), langkah kanal setelah
+     * Developer Options berubah (`partial`), atau **Soft Toggle** penuh (state tidak berubah sama sekali).
      */
     fun onRetryClick() {
-        val outcome = if (gateway.loadPersistentError()?.partial == true) controller.retryChannels() else controller.toggle()
+        val error = gateway.loadPersistentError()
+        val channel = error?.channel
+        val outcome = when {
+            channel != null -> controller.toggleChannel(channel)
+            error?.partial == true -> controller.retryChannels()
+            else -> controller.toggle()
+        }
         if (outcome is ToggleOutcome.Applied) onToggled()
         refresh()
     }

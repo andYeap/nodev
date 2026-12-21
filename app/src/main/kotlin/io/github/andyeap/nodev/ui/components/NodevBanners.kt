@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,7 +43,10 @@ fun NodevErrorBanner(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Assertive },
     ) {
         Text(text = message, style = NodevTheme.typography.body, color = colors.inkPrimary)
-        Row(horizontalArrangement = Arrangement.spacedBy(NodevTheme.dimens.space2)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(NodevTheme.dimens.space2),
+            verticalArrangement = Arrangement.spacedBy(NodevTheme.dimens.space2),
+        ) {
             NodevButton(stringResource(R.string.action_retry), onRetry, style = NodevButtonStyle.Compact)
             NodevButton(stringResource(R.string.action_dismiss), onDismiss, style = NodevButtonStyle.Compact)
         }

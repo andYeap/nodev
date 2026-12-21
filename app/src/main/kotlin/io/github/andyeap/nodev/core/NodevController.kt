@@ -2,6 +2,7 @@ package io.github.andyeap.nodev.core
 
 import androidx.compose.runtime.Immutable
 import io.github.andyeap.nodev.platform.AdbSnapshot
+import io.github.andyeap.nodev.platform.DebugChannel
 import io.github.andyeap.nodev.platform.GlobalSetting
 import io.github.andyeap.nodev.platform.NodevPolicy
 import io.github.andyeap.nodev.platform.PersistentError
@@ -22,6 +23,9 @@ sealed interface ToggleOutcome {
 
     /** **Setup Grant** belum diberikan. */
     data object NeedsSetup : ToggleOutcome
+
+    /** Developer Options mati, jadi kanal tidak bisa diubah sendiri. */
+    data object DeveloperOptionsOff : ToggleOutcome
 
     /** Penulisan tampak berhasil tetapi nilai aktual tidak berubah. [state] adalah nilai aktual. */
     data class Failed(val error: PersistentError, val state: DeveloperState) : ToggleOutcome
@@ -63,6 +67,32 @@ class NodevController(private val gateway: PlatformGateway) {
             applyDebuggingSync(policy, usbBefore = gateway.read(GlobalSetting.UsbDebugging), rememberUsb = false)
         }
         return finish(channelsOk)
+    }
+
+    /**
+     * Membalik satu kanal debugging saat Developer Options aktif. Tidak menyentuh Developer Options maupun snapshot
+     * **ADB Restore**. Gagal verifikasi disimpan sebagai [PersistentError] khusus kanal agar `Coba lagi` mengulang
+     * kanal itu saja.
+     */
+    fun toggleChannel(channel: DebugChannel): ToggleOutcome {
+        if (!gateway.hasSetupGrant()) return ToggleOutcome.NeedsSetup
+        if (!gateway.read(GlobalSetting.DevelopmentSettings)) return ToggleOutcome.DeveloperOptionsOff
+        val target = !gateway.read(channel.setting)
+        gateway.write(channel.setting, target)
+        gateway.requestSurfaceRefresh()
+        if (gateway.read(channel.setting) != target) return recordChannelFailure(channel)
+        gateway.clearPersistentError()
+        return ToggleOutcome.Applied(readState())
+    }
+
+    private fun recordChannelFailure(channel: DebugChannel): ToggleOutcome.Failed {
+        val aapm = gateway.isAdvancedProtectionActive()
+        val error = when (channel) {
+            DebugChannel.Usb -> if (aapm) PersistentError.UsbAapm else PersistentError.UsbReadAfterWrite
+            DebugChannel.Wireless -> if (aapm) PersistentError.WirelessAapm else PersistentError.WirelessReadAfterWrite
+        }
+        gateway.savePersistentError(error)
+        return ToggleOutcome.Failed(error, readState())
     }
 
     private fun finish(channelsOk: Boolean): ToggleOutcome {
