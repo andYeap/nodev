@@ -1,0 +1,62 @@
+package io.github.andyeap.nodev.platform
+
+/** Implementasi in-memory [PlatformGateway] untuk menguji perilaku tanpa perangkat. */
+class FakePlatformGateway(
+    private val setupGranted: Boolean = true,
+    private val silentlyBlocksWrites: Boolean = false,
+    private val advancedProtectionActive: Boolean = false,
+    private val manufacturer: String = "Google",
+) : PlatformGateway {
+
+    private val values = mutableMapOf<GlobalSetting, Boolean>()
+    private var policy = NodevPolicy()
+    private var snapshot: AdbSnapshot? = null
+    private var persistentError: PersistentError? = null
+
+    var surfaceRefreshCount = 0
+        private set
+
+    override fun read(setting: GlobalSetting): Boolean = values[setting] ?: false
+
+    override fun write(setting: GlobalSetting, enabled: Boolean): WriteResult {
+        if (!setupGranted) return WriteResult.NotGranted
+        if (!silentlyBlocksWrites) values[setting] = enabled
+        return WriteResult.Written
+    }
+
+    override fun hasSetupGrant(): Boolean = setupGranted
+
+    override fun isAdvancedProtectionActive(): Boolean = advancedProtectionActive
+
+    override fun manufacturer(): String = manufacturer
+
+    override fun loadPolicy(): NodevPolicy = policy
+
+    override fun savePolicy(policy: NodevPolicy) {
+        this.policy = policy
+    }
+
+    override fun loadAdbSnapshot(): AdbSnapshot? = snapshot
+
+    override fun saveAdbSnapshot(snapshot: AdbSnapshot) {
+        this.snapshot = snapshot
+    }
+
+    override fun clearAdbSnapshot() {
+        snapshot = null
+    }
+
+    override fun loadPersistentError(): PersistentError? = persistentError
+
+    override fun savePersistentError(error: PersistentError) {
+        persistentError = error
+    }
+
+    override fun clearPersistentError() {
+        persistentError = null
+    }
+
+    override fun requestSurfaceRefresh() {
+        surfaceRefreshCount++
+    }
+}

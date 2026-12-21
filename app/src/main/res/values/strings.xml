@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">nodev</string>
+
+    <string name="dial_status_on">ON</string>
+    <string name="dial_status_off">OFF</string>
+    <string name="dial_status_setup">SETUP</string>
+    <string name="dial_state_on">Active</string>
+    <string name="dial_state_off">Inactive</string>
+    <string name="dial_state_setup">Setup required</string>
+    <string name="dial_label">Developer Options</string>
+
+    <string name="tile_state_on">On</string>
+    <string name="tile_state_off">Off</string>
+
+    <string name="action_retry">Try again</string>
+    <string name="action_dismiss">Dismiss</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">nodev</string>
+
+    <string name="dial_status_on">ON</string>
+    <string name="dial_status_off">OFF</string>
+    <string name="dial_status_setup">SETUP</string>
+    <string name="dial_state_on">Aktif</string>
+    <string name="dial_state_off">Mati</string>
+    <string name="dial_state_setup">Perlu setup</string>
+    <string name="dial_label">Developer Options</string>
+
+    <string name="tile_state_on">Aktif</string>
+    <string name="tile_state_off">Mati</string>
+
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_dismiss">Tutup</string>
+</resources>
