@@ -20,11 +20,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** Font 200% (`DESIGN.md` bagian 9): teks dial tetap di dalam lingkaran dan aksi tidak terpotong. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h800dp")
 class FontScaleLayoutTest {
 
     @get:Rule

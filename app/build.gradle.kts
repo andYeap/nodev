@@ -51,6 +51,11 @@ android {
     }
 }
 
+// DesignRulesRepoTest memindai dokumen; tanpa ini mengubah *.md tidak memicu tes lagi.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree(rootDir) { include("*.md", "docs/**/*.md") }).withPropertyName("scannedDocs")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)

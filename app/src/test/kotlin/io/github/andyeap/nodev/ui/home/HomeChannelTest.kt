@@ -20,7 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** Ubin USB dan Wireless di Home adalah kontrol sungguhan selama Developer Options menyala. */
 class HomeChannelHolderTest {
@@ -71,7 +70,6 @@ class HomeChannelHolderTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h800dp")
 class HomeChannelScreenTest {
 
     @get:Rule

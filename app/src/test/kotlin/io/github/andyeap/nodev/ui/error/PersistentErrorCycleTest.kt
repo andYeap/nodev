@@ -17,11 +17,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** Siklus **Persistent Error**: muncul, bertahan, Coba lagi, Tutup, dan pemicu luar. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h800dp")
 class PersistentErrorCycleTest {
 
     @get:Rule

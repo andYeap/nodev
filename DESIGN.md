@@ -84,7 +84,7 @@ Gunakan pairing penuh dua font open-source (kompatibel lisensi MIT) yang di-bund
 
 ## 7. Core Reusable Components & Surfaces
 
-Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum merakit layar fitur:
+Bangun fondasi ini terlebih dahulu di `app/src/main/kotlin/io/github/andyeap/nodev/ui/theme/` dan `.../ui/components/` sebelum merakit layar fitur:
 
 - **`NodevPowerDial`**: Sakelar lingkaran utama **`220×220.dp`** (`radius.pill`) dengan **cincin titik halus `2.dp`**, ikon **Power Dot-Matrix**, dan status **`ON` / `OFF` / `SETUP`** dengan font **`Doto`**. Saat **`ON`** memakai **Solid Signal Red (`accent.signalSurface` `#D71921`) + putih `#FFFFFF` (`5.18:1`)**.
 - **`NodevChannelWidgetTile`**: Ubin dock **2 kolom seimbang** (`radius.xl`, tinggi min `132.dp`), polarity flip (`bg.activeSurface`) saat aktif, ikon vektor `24.dp` + titik sinyal, judul **Mono uppercase (`15.sp`)**, dan status **`JetBrains Mono` (`12.sp`)**. Di Home ubin adalah **kontrol sungguhan** (`Role.Switch`) yang membalik satu kanal selama Developer Options menyala; saat mati ia redup (`mutedAlpha`) dan nonaktif (lihat `docs/adr/0003-ubin-kanal-home-adalah-kontrol.md`).
@@ -123,7 +123,7 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
   - Elemen dekoratif (titik LED di samping teks status, cincin titik *dotted ring*) disembunyikan dari TalkBack (`clearAndSetSemantics {}` / `contentDescription = null`).
   - Baris switch & kartu ubin menggabungkan semantik (`semantics(mergeDescendants = true)`) dengan `Role.Switch` / `Role.Button` serta state description yang jelas.
   - Ikon tanpa teks (Pengaturan, Kembali) wajib memiliki `contentDescription` deskriptif bilingual.
-- **Bilingual Copy:** Semua string UI di `values/` (Inggris default) dan `values-in/` (Indonesia).
+- **Bilingual Copy:** Semua string UI di `app/src/main/res/values/` (Inggris default) dan `.../values-in/` (Indonesia).
 
 ## 10. Anti-Patterns ("Never Do")
 
