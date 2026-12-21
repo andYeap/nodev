@@ -1,6 +1,14 @@
 package io.github.andyeap.nodev.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import io.github.andyeap.nodev.ui.components.NodevScreen
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -51,5 +59,20 @@ class AdaptiveLayoutTest {
         openSettings()
 
         rule.onNodeWithText("Debugging Sync").assertWidthIsEqualTo(600.dp - 48.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h480dp")
+    fun `breakpoint dihitung dari lebar window sebelum inset`() {
+        rule.setContent {
+            NodevTheme {
+                NodevScreen(insets = WindowInsets(left = 16.dp, right = 16.dp)) {
+                    Box(Modifier.fillMaxWidth().height(10.dp).testTag("content"))
+                }
+            }
+        }
+
+        // window 600dp: inset 16+16, lalu padding 24+24
+        rule.onNodeWithTag("content").assertWidthIsEqualTo(600.dp - 32.dp - 48.dp)
     }
 }

@@ -43,6 +43,7 @@ fun NodevApp(
         else -> HomeScreen(
             ui = ui,
             onToggle = holder::onDialClick,
+            onRetry = holder::onRetryClick,
             onDismissError = holder::onDismissError,
             onOpenSettings = { showSettings = true },
         )

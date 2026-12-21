@@ -20,6 +20,7 @@
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
     <string name="error_read_after_write">Android tidak menerapkan perubahan ini. Nilainya tetap seperti semula.</string>
+    <string name="error_channels">Developer Options sudah berubah, tetapi USB atau Wireless Debugging belum mengikuti. Coba lagi untuk menyelesaikan.</string>
     <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini.</string>
 
     <string name="setup_title">SETUP</string>

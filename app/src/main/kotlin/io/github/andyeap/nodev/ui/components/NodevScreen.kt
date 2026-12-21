@@ -2,6 +2,7 @@ package io.github.andyeap.nodev.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,12 +22,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
-private val WIDE_BREAKPOINT = 600.dp
-private val MAX_CONTENT_WIDTH = 600.dp
-
 /**
- * Kerangka semua layar: kanvas matte, `safeDrawing`, scroll (aman hingga font 200%), konten terpusat
- * maksimal `600.dp`, padding horizontal `16.dp` (`24.dp` pada layar `>= 600.dp`).
+ * Kerangka semua layar: kanvas matte, [insets] (default `safeDrawing`), scroll (aman hingga font 200%), konten
+ * terpusat maksimal `maxContentWidth`, padding horizontal `space4` (`space6` bila lebar window `>= wideBreakpoint`,
+ * dihitung sebelum inset). Padding vertikal minimal `space2` agar cincin fokus di tepi konten tidak terpotong scroll.
  */
 @Composable
 fun NodevScreen(
@@ -34,26 +33,27 @@ fun NodevScreen(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     verticalPadding: Dp = 0.dp,
+    insets: WindowInsets = WindowInsets.safeDrawing,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dimens = NodevTheme.dimens
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(NodevTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        contentAlignment = Alignment.TopCenter,
+            .background(NodevTheme.colors.canvas),
     ) {
-        val horizontalPadding = if (maxWidth >= WIDE_BREAKPOINT) dimens.space6 else dimens.space4
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .widthIn(max = MAX_CONTENT_WIDTH)
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-            horizontalAlignment = horizontalAlignment,
-            verticalArrangement = verticalArrangement,
-            content = content,
-        )
+        val horizontalPadding = if (maxWidth >= dimens.wideBreakpoint) dimens.space6 else dimens.space4
+        Box(Modifier.fillMaxSize().windowInsetsPadding(insets), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .widthIn(max = dimens.maxContentWidth)
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding, vertical = verticalPadding.coerceAtLeast(dimens.space2)),
+                horizontalAlignment = horizontalAlignment,
+                verticalArrangement = verticalArrangement,
+                content = content,
+            )
+        }
     }
 }

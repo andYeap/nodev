@@ -12,6 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,6 +21,9 @@ import androidx.compose.ui.platform.LocalContext
 /** `true` bila pengguna memilih *Remove Animations* (skala durasi animator `0`). */
 fun isReducedMotion(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+/** Disediakan sekali oleh [NodevTheme]; kontrol membacanya tanpa mendaftarkan observer sendiri. */
+val LocalReducedMotion = compositionLocalOf { false }
 
 /** Mengikuti perubahan *Remove Animations* selama composable ini hidup, tanpa menunggu app dibuka ulang. */
 @Composable

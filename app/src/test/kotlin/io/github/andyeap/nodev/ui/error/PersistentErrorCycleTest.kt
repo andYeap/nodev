@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Siklus **Persistent Error**: muncul, bertahan, Coba Lagi, Tutup, dan pemicu luar. */
+/** Siklus **Persistent Error**: muncul, bertahan, Coba lagi, Tutup, dan pemicu luar. */
 @RunWith(RobolectricTestRunner::class)
 class PersistentErrorCycleTest {
 
@@ -35,7 +35,7 @@ class PersistentErrorCycleTest {
     private val readAfterWriteText = "Android did not apply the change. The setting kept its old value."
 
     @Test
-    fun `Coba Lagi yang masih gagal mempertahankan banner`() {
+    fun `Coba lagi yang masih gagal mempertahankan banner`() {
         val gateway = FakePlatformGateway(silentlyBlocksWrites = true)
         launch(gateway)
         rule.onNodeWithContentDescription("Developer Options").performClick()
@@ -48,7 +48,7 @@ class PersistentErrorCycleTest {
     }
 
     @Test
-    fun `Coba Lagi yang berhasil menghapus banner dan error tersimpan`() {
+    fun `Coba lagi yang berhasil menghapus banner dan error tersimpan`() {
         val gateway = FakePlatformGateway(silentlyBlocksWrites = true)
         launch(gateway)
         rule.onNodeWithContentDescription("Developer Options").performClick()

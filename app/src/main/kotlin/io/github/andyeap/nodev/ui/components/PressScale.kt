@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import io.github.andyeap.nodev.ui.theme.NodevTheme
-import io.github.andyeap.nodev.ui.theme.rememberReducedMotion
+import io.github.andyeap.nodev.ui.theme.LocalReducedMotion
 
 /** Skala tekan `0.97f` lewat `graphicsLayer` agar layout bounds tidak bergeser. */
 @Composable
@@ -20,7 +20,7 @@ internal fun Modifier.pressScale(source: InteractionSource): Modifier {
     val target = if (pressed) NodevTheme.dimens.pressedScale else 1f
     val scale by animateFloatAsState(
         targetValue = target,
-        animationSpec = if (rememberReducedMotion()) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.85f),
+        animationSpec = if (LocalReducedMotion.current) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.85f),
         label = "pressScale",
     )
     return graphicsLayer {

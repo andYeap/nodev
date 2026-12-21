@@ -1,32 +1,25 @@
 package io.github.andyeap.nodev.ui.settings
 
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.components.NodevButton
 import io.github.andyeap.nodev.ui.components.NodevButtonStyle
 import io.github.andyeap.nodev.ui.components.NodevIconButton
 import io.github.andyeap.nodev.ui.components.NodevIcons
 import io.github.andyeap.nodev.ui.components.NodevScreen
-import io.github.andyeap.nodev.ui.components.nodevFocusRing
-import io.github.andyeap.nodev.ui.components.NodevSwitchTrack
+import io.github.andyeap.nodev.ui.components.NodevSwitchRow
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
 /** Layar Pengaturan: kebijakan, status **Setup Grant**, dan kartu **Full Reset**. */
@@ -51,8 +44,14 @@ fun SettingsScreen(
                 modifier = Modifier.padding(start = dimens.space2),
             )
         }
-        SettingsSwitchRow(R.string.debugging_sync_title, R.string.debugging_sync_body, ui.debuggingSync, onDebuggingSyncChange)
-        SettingsSwitchRow(R.string.adb_restore_title, R.string.adb_restore_body, ui.adbRestore, onAdbRestoreChange)
+        NodevSwitchRow(
+            stringResource(R.string.debugging_sync_title), stringResource(R.string.debugging_sync_body),
+            ui.debuggingSync, onDebuggingSyncChange,
+        )
+        NodevSwitchRow(
+            stringResource(R.string.adb_restore_title), stringResource(R.string.adb_restore_body),
+            ui.adbRestore, onAdbRestoreChange,
+        )
         Card {
             Text(stringResource(R.string.setup_grant_title), style = NodevTheme.typography.button, color = colors.inkPrimary)
             Text(
@@ -71,40 +70,6 @@ fun SettingsScreen(
                 style = NodevButtonStyle.Secondary,
             )
         }
-    }
-}
-
-@Composable
-internal fun SettingsSwitchRow(
-    title: Int,
-    body: Int,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = NodevTheme.colors
-    val dimens = NodevTheme.dimens
-    val shape = RoundedCornerShape(dimens.radiusLg)
-    val source = remember { MutableInteractionSource() }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .nodevFocusRing(source, shape)
-            .clip(shape)
-            .background(colors.surface)
-            .toggleable(
-                value = checked, interactionSource = source, indication = LocalIndication.current,
-                role = Role.Switch, onValueChange = onChange,
-            )
-            .padding(dimens.space4),
-        horizontalArrangement = Arrangement.spacedBy(dimens.space3),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space1)) {
-            Text(stringResource(title), style = NodevTheme.typography.button, color = colors.inkPrimary)
-            Text(stringResource(body), style = NodevTheme.typography.readout, color = colors.inkSecondary)
-        }
-        NodevSwitchTrack(checked)
     }
 }
 

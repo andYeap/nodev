@@ -3,13 +3,21 @@ package io.github.andyeap.nodev.platform
 /** Implementasi in-memory [PlatformGateway] untuk menguji perilaku tanpa perangkat. */
 class FakePlatformGateway(
     var setupGranted: Boolean = true,
-    var silentlyBlocksWrites: Boolean = false,
+    silentlyBlocksWrites: Boolean = false,
     private val advancedProtectionActive: Boolean = false,
     private val manufacturer: String = "Google",
 ) : PlatformGateway {
 
-    /** Kanal yang penulisannya diabaikan diam-diam, terlepas dari [silentlyBlocksWrites]. */
-    var blockedSettings: Set<GlobalSetting> = emptySet()
+    /** Kanal yang penulisannya diabaikan diam-diam (Write tetap melapor `Written`). */
+    var blockedSettings: Set<GlobalSetting> =
+        if (silentlyBlocksWrites) GlobalSetting.entries.toSet() else emptySet()
+
+    /** Semua kanal diblokir. */
+    var silentlyBlocksWrites: Boolean
+        get() = blockedSettings.containsAll(GlobalSetting.entries)
+        set(value) {
+            blockedSettings = if (value) GlobalSetting.entries.toSet() else emptySet()
+        }
 
     private val values = mutableMapOf<GlobalSetting, Boolean>()
     private var policy = NodevPolicy()
@@ -23,7 +31,7 @@ class FakePlatformGateway(
 
     override fun write(setting: GlobalSetting, enabled: Boolean): WriteResult {
         if (!setupGranted) return WriteResult.NotGranted
-        if (!silentlyBlocksWrites && setting !in blockedSettings) values[setting] = enabled
+        if (setting !in blockedSettings) values[setting] = enabled
         return WriteResult.Written
     }
 

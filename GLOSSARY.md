@@ -25,5 +25,5 @@ Mematikan Developer Options melalui halaman Settings bawaan Android yang mereset
 _Avoid_: hard disable, native off
 
 **ADB Restore**:
-Kebijakan opsional yang mengingat status USB Debugging sebelum **Soft Toggle** mematikan Developer Options dan memulihkannya saat Developer Options dinyalakan kembali.
+Kebijakan opsional yang mengingat status USB Debugging sebelum **Soft Toggle** mematikan Developer Options dan memulihkannya saat Developer Options dinyalakan kembali. Hanya USB Debugging yang sebelumnya aktif yang dinyalakan lagi; status mati tidak dipaksakan, sehingga pilihan pengguna tidak tertimpa. Snapshot dihapus setelah pemulihan terverifikasi.
 _Avoid_: auto-adb, adb memory

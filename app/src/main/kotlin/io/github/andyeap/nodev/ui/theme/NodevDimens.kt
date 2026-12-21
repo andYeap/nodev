@@ -27,6 +27,12 @@ data class NodevDimens(
     val space8: Dp = 32.dp,
     val minTouchTarget: Dp = 48.dp,
     val hairline: Dp = 1.dp,
+    /** Cincin fokus keyboard/D-pad: tebal garis dan jarak dari tepi kontrol (`DESIGN.md` bagian 9). */
+    val focusRingWidth: Dp = 2.dp,
+    val focusRingGap: Dp = 4.dp,
+    /** Mulai lebar ini padding horizontal layar `space6` dan konten dibatasi [maxContentWidth] (`DESIGN.md` bagian 6). */
+    val wideBreakpoint: Dp = 600.dp,
+    val maxContentWidth: Dp = 600.dp,
     /** Matte Surface Stepping: tanpa blur shadow dan tanpa tonal elevation. */
     val elevation: Dp = 0.dp,
     val pressedScale: Float = 0.97f,

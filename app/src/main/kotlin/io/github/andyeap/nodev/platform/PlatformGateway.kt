@@ -7,7 +7,6 @@ enum class GlobalSetting(val key: String) {
     WirelessDebugging("adb_wifi_enabled"),
 }
 
-/** Hasil percobaan menulis `Settings.Global`. */
 enum class WriteResult {
     /** Perintah tulis diterima OS. Pembacaan ulang tetap wajib untuk memastikan nilainya. */
     Written,
@@ -26,12 +25,18 @@ data class NodevPolicy(
 data class AdbSnapshot(val usbDebugging: Boolean)
 
 /** Error yang tetap tampil sampai teratasi atau ditutup pengguna. */
-enum class PersistentError {
+enum class PersistentError(val partial: Boolean) {
     /** Pembacaan ulang menunjukkan nilai tidak berubah setelah penulisan. */
-    ReadAfterWrite,
+    ReadAfterWrite(partial = false),
 
     /** Advanced Protection Mode memblokir perubahan. */
-    Aapm,
+    Aapm(partial = false),
+
+    /** Developer Options sudah berubah, tetapi USB atau Wireless Debugging tidak mengikuti. */
+    ChannelsReadAfterWrite(partial = true),
+
+    /** Seperti [ChannelsReadAfterWrite], dengan Advanced Protection Mode aktif. */
+    ChannelsAapm(partial = true),
 }
 
 /** Batas antara logika inti nodev dan Android OS. */

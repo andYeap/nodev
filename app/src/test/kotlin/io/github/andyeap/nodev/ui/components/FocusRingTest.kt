@@ -10,15 +10,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
-import io.github.andyeap.nodev.R
-import io.github.andyeap.nodev.ui.settings.SettingsSwitchRow
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Setiap kontrol interaktif menampilkan cincin fokus saat menerima fokus keyboard/D-pad (`DESIGN.md`, R-32). */
+/** Setiap kontrol interaktif menampilkan cincin fokus saat menerima fokus keyboard/D-pad (`DESIGN.md` bagian 9, Focus Ring). */
 @RunWith(RobolectricTestRunner::class)
 class FocusRingTest {
 
@@ -50,7 +48,19 @@ class FocusRingTest {
         assertRingAppearsOnFocus { NodevSwitch(checked = false, onCheckedChange = {}, modifier = it) }
 
     @Test
+    fun `NodevChannelWidgetTile aktif menampilkan cincin fokus`() = assertRingAppearsOnFocus {
+        NodevChannelWidgetTile("USB", "ON", active = true, onActiveChange = {}, modifier = it)
+    }
+
+    @Test
+    fun `NodevChannelWidgetTile nonaktif tidak bisa fokus`() {
+        rule.setContent { NodevTheme { NodevChannelWidgetTile("USB", "ON", true, {}, Modifier.testTag("control"), enabled = false) } }
+
+        rule.onNodeWithTag("control").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.RequestFocus))
+    }
+
+    @Test
     fun `baris sakelar Pengaturan menampilkan cincin fokus`() = assertRingAppearsOnFocus {
-        SettingsSwitchRow(R.string.debugging_sync_title, R.string.debugging_sync_body, checked = false, onChange = {}, modifier = it)
+        NodevSwitchRow("Debugging Sync", "Matikan bersama", checked = false, onChange = {}, modifier = it)
     }
 }

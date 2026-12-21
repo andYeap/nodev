@@ -79,7 +79,7 @@ Gunakan pairing penuh dua font open-source (kompatibel lisensi MIT) yang di-bund
 
 - **Base Grid:** `4.dp` (`4 / 8 / 12 / 16 / 20 / 24 / 28 / 32`)
 - **Screen Horizontal Padding:** `16.dp` (phone portrait `< 600.dp`), `24.dp` (landscape/tablet `>= 600.dp`)
-- **Adaptive Content Width:** `widthIn(max = 600.dp)` terpusat horizontal pada layar lebar/tablet Android 16 (`targetSdk = 36`)
+- **Adaptive Content Width:** `widthIn(max = 600.dp)` terpusat horizontal pada layar lebar/tablet Android 16 (`targetSdk = 36`). Breakpoint `600.dp` dihitung dari lebar window sebelum inset `safeDrawing`; token `wideBreakpoint` dan `maxContentWidth` di `NodevDimens`.
 - **Home Composition:** Ultra-lapang *single focus*, `Top Bar` (`64.dp`) → `Centerpiece Dial Area` (`weight(1f)`, centered) → `Bottom Channels Dock` (2 kolom, gap `12.dp`) → `Gesture Bar` (`24.dp`).
 
 ## 7. Core Reusable Components & Surfaces
@@ -88,6 +88,8 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 
 - **`NodevPowerDial`**: Sakelar lingkaran utama **`220×220.dp`** (`radius.pill`) dengan **cincin titik halus `2.dp`**, ikon **Power Dot-Matrix**, dan status **`ON` / `OFF` / `SETUP`** dengan font **`Doto`**. Saat **`ON`** memakai **Solid Signal Red (`accent.signalSurface` `#D71921`) + putih `#FFFFFF` (`5.18:1`)**.
 - **`NodevChannelWidgetTile`**: Ubin dock **2 kolom seimbang** (`radius.xl`, tinggi min `132.dp`), polarity flip (`bg.activeSurface`) saat aktif, ikon vektor `24.dp` + titik sinyal, judul **`Doto` uppercase (`15.sp`)**, dan status **`JetBrains Mono` (`12.sp`)**.
+- **`NodevScreen`**: Kerangka semua layar: kanvas matte, `safeDrawing`, scroll, konten terpusat `maxContentWidth`, padding horizontal sesuai bagian 6, padding vertikal minimal `8.dp` agar cincin fokus tidak terpotong.
+- **`NodevSwitchRow`**: Baris pengaturan seukuran kartu (`radius.lg`) berisi judul, keterangan, dan track `52×28.dp`; seluruh baris satu target sentuh `Role.Switch`.
 - **`NodevSwitch`**: Pill `52×28.dp`, ON: `bg.activeSurface` + thumb `accent.signalOnActive`; OFF: `bg.surfaceSubtle` + thumb `ink.muted`.
 - **`NodevButton`**: `Primary` (pill `999.dp`, `52.dp`, `bg.activeSurface` + `ink.onActive`), `Secondary` (pill `999.dp`, `52.dp`, `bg.surface` + border `1.dp`), `Compact` (`16.dp`, `48.dp`).
 - **`NodevErrorBanner` (Persistent Error + Recovery)**: Muncul di bawah dial ketika *read-after-write check* gagal atau **Advanced Protection Mode (AAPM)** memblokir perubahan; **tidak auto-dismiss** sampai teratasi atau user menekan **`Tutup`**, dilengkapi tombol **`Coba lagi`** (`minHeight = 48.dp`). Error dari Widget/QS Tile wajib dipersist agar ikut muncul saat `MainActivity` dibuka.
@@ -98,7 +100,7 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
   - **`1×1` Full Circle** (`96×96.dp`, `radius.pill`): Polarity flip + dotted ring + ikon Power + `ON`/`OFF`.
   - **`2×1` Capsule Pill** (`224×84.dp`, `radius.pill`): Knob ikon kiri + status + `ADB ON`/`ADB OFF` + titik sinyal merah.
   - **`2×2` Sculptural Dial** (`188×188.dp`, `radius.2xl`): Squircle besar Nothing OS dengan dotted ring + Power + `ON`/`OFF` + `nodev · ADB ON`.
-- **Quick Settings Tile (`TileService`)**: Ikon vektor Power monokrom `24.dp`, subtitle `Aktif • ADB ON` / `Mati` / `Perlu Setup`, wajib `unlockAndRun` di lockscreen.
+- **Quick Settings Tile (`TileService`)**: Ikon vektor Power monokrom `24.dp`, subtitle `Aktif • ADB ON` / `Mati` / `Perlu setup` (EN: `On • ADB ON` / `Off` / `Setup required`), wajib `unlockAndRun` di lockscreen.
 
 ## 8. Motion, Interaction & Jetpack Compose Guardrails
 
@@ -115,6 +117,7 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 
 - **Touch Targets:** Minimum `48.dp × 48.dp` untuk semua kontrol interaktif (termasuk tombol ikon Pengaturan, tombol Kembali, dan aksi `Coba lagi` / `Tutup`).
 - **Edge-to-Edge & Safe Areas:** Wajib `enableEdgeToEdge()` dengan `WindowInsets.safeDrawing` (status bar, navigation/gesture bar, display cutout) sesuai Android 16 (`targetSdk = 36`).
+- **Focus Ring (keyboard/D-pad/Switch Access):** Setiap kontrol interaktif menampilkan cincin fokus `2.dp` (`focusRingWidth`) berwarna `ink.primary`, digambar `4.dp` (`focusRingGap`) di luar tepi kontrol dengan radius konsentris. Di luar tepi agar tetap terlihat pada dial `ON` yang gelap; kontras `ink.primary` terhadap kanvas `>= 3:1` di Light dan Dark. Dipasang lewat `Modifier.nodevFocusRing` sebelum `clip`/`background`. Ubin kanal di Home tidak interaktif (`enabled = false`), jadi tidak mendapat fokus.
 - **Font Scaling:** Seluruh layar dibungkus scroll container yang aman hingga font scaling `200%` tanpa clipping.
 - **TalkBack & Semantics:**
   - Elemen dekoratif (titik LED di samping teks status, cincin titik *dotted ring*) disembunyikan dari TalkBack (`clearAndSetSemantics {}` / `contentDescription = null`).
@@ -137,7 +140,7 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 
 - **Source file:** `figcraft/nodev.figcraft` (3 halaman: `00 — UI Kit`, `01 — Screens`, `02 — System Surfaces`; Variable Collection `Colors` mode `Light` & `Dark`; **`design.audit`: `0` temuan `high`** pada iterasi v2.2).
 - **Catatan tipografi mockup:** `figcraft/nodev.figcraft` dan seluruh 9 ekspor PNG 2× di `docs/design/*.png` sudah **sinkron penuh dengan v2.2** memakai **`Doto`** (dot-matrix, terpasang di `~/.local/share/fonts/Doto/`) untuk display/brand/judul pendek dan **`JetBrainsMono Nerd Font Mono`** (`tnum`) untuk seluruh body, subjudul, label, tombol, dan command ADB, sementara Android 16 Quick Settings Shade tetap memakai `Inter` untuk merefleksikan font sistem OS.
-- **Catatan copy:** label tombol berbahasa Indonesia memakai sentence case (`Coba lagi`, `Cek izin`, `Salin perintah`). Mockup PNG di bawah dan `figcraft/nodev.figcraft` masih Title Case sampai diekspor ulang.
+- **Catatan copy:** label tombol dan status berbahasa Indonesia memakai sentence case (`Coba lagi`, `Cek izin`, `Salin perintah`, `Perlu setup`). Mockup PNG di bawah dan `figcraft/nodev.figcraft` masih Title Case sampai diekspor ulang.
 - **Ekspor blueprint PNG 2× (`docs/design/`):**
   - `docs/design/00-ui-kit.png`: token warna Matte Monochrome + Signal Red, skala tipografi, dotted ring grammar, dan seluruh reusable component set `Nodev*`.
   - `docs/design/01-home-on-light.png`: Home `ON` (Light: Obsidian dial + red dotted ring).

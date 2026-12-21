@@ -9,8 +9,6 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -68,7 +66,7 @@ class NodevSwitchAndButtonTest {
                 androidx.compose.foundation.layout.Column {
                     NodevButton("Salin", {}, style = NodevButtonStyle.Primary, modifier = androidx.compose.ui.Modifier.testTag("p"))
                     NodevButton("Batal", {}, style = NodevButtonStyle.Secondary, modifier = androidx.compose.ui.Modifier.testTag("s"))
-                    NodevButton("Coba Lagi", {}, style = NodevButtonStyle.Compact, modifier = androidx.compose.ui.Modifier.testTag("c"))
+                    NodevButton("Coba lagi", {}, style = NodevButtonStyle.Compact, modifier = androidx.compose.ui.Modifier.testTag("c"))
                 }
             }
         }
