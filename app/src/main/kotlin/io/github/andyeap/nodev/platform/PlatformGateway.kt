@@ -46,7 +46,6 @@ interface PlatformGateway {
     /** Deteksi Advanced Protection Mode (`AdvancedProtectionManager`, API 36+). */
     fun isAdvancedProtectionActive(): Boolean
 
-    /** Nilai `Build.MANUFACTURER`. */
     fun manufacturer(): String
 
     fun loadPolicy(): NodevPolicy

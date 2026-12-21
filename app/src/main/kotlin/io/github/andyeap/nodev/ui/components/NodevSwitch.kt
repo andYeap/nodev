@@ -32,6 +32,7 @@ fun NodevSwitch(
             .width(52.dp)
             .heightIn(min = dimens.minTouchTarget)
             .pressScale(source)
+            .nodevFocusRing(source, CircleShape)
             .toggleable(
                 value = checked,
                 enabled = enabled,

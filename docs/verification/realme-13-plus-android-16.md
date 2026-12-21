@@ -7,7 +7,7 @@ Istilah mengikuti `GLOSSARY.md`. Paket: `io.github.andyeap.nodev`.
 
 | # | Langkah | Cara | Hasil yang diharapkan |
 | :-: | :--- | :--- | :--- |
-| 1 | **Setup Grant** satu kali | `adb shell pm grant io.github.andyeap.nodev android.permission.WRITE_SECURE_SETTINGS`. Bila ditolak, aktifkan **Disable permission monitoring** di Developer Options (ColorOS/Realme UI), lalu ulangi. | Layar Setup pindah ke Home setelah `Cek Izin` atau saat app kembali ke foreground. |
+| 1 | **Setup Grant** satu kali | `adb shell pm grant io.github.andyeap.nodev android.permission.WRITE_SECURE_SETTINGS`. Bila ditolak, aktifkan **Disable permission monitoring** di Developer Options (ColorOS/Realme UI), lalu ulangi. | Layar Setup pindah ke Home setelah `Cek izin` atau saat app kembali ke foreground. |
 | 2 | Baseline Settings UI | Pastikan opsi low-level (A2DP/LE Audio offload, NFC log, ANGLE, 16 KB page size) default, lalu matikan Developer Options lewat Settings. | Catat apakah restart tetap diminta (indikasi kustomisasi OEM). |
 | 3 | **Soft Toggle** dari QS Tile | Awal: `development_settings_enabled=1`, `adb_enabled=1`, `adb_wifi_enabled=1`. Matikan lewat tile dengan **Debugging Sync** nonaktif. | Tidak ada dialog restart; `adb_enabled` dan `adb_wifi_enabled` tetap `1` (cek `adb shell settings get global ...`). |
 | 4 | **Debugging Sync** aktif | Aktifkan Debugging Sync di Pengaturan, ketuk dial sekali saat ON. | Ketiga nilai menjadi `0` dalam satu ketukan, tanpa prompt restart. |
@@ -16,7 +16,7 @@ Istilah mengikuti `GLOSSARY.md`. Paket: `io.github.andyeap.nodev`.
 | 7 | Izin bertahan lintas reboot | Matikan lewat tile, reboot, nyalakan lagi lewat tile tanpa ADB. | Izin masih granted; toggle berhasil. Widget ikut benar setelah boot. |
 | 8 | Kondisi non-default | Bila ada opsi 16 KB page size / MTE / ANGLE non-default, jalankan **Soft Toggle** OFF. | Opsi tetap bertahan; kartu **Full Reset** menjelaskan cara mereset. |
 | 9 | Aplikasi sensitif (opsional) | Uji app yang peduli status debugging dengan hanya `development_settings_enabled=0` vs ketiganya `0`. | Catat perbedaan perilaku. |
-| 10 | Advanced Protection Mode | Aktifkan AAPM, lalu coba **Soft Toggle** dari Home, Tile, dan Widget. | Bila diblokir: **Persistent Error** (pesan AAPM) tampil dengan `Coba Lagi` dan `Tutup`, termasuk error dari Tile/Widget saat app dibuka. |
+| 10 | Advanced Protection Mode | Aktifkan AAPM, lalu coba **Soft Toggle** dari Home, Tile, dan Widget. | Bila diblokir: **Persistent Error** (pesan AAPM) tampil dengan `Coba lagi` dan `Tutup`, termasuk error dari Tile/Widget saat app dibuka. |
 
 ## Tambahan untuk v1
 

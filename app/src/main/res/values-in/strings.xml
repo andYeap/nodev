@@ -13,21 +13,21 @@
     <string name="tile_state_on">Aktif</string>
     <string name="tile_state_off">Mati</string>
 
-    <string name="action_retry">Coba Lagi</string>
+    <string name="action_retry">Coba lagi</string>
     <string name="action_dismiss">Tutup</string>
 
     <string name="brand">NODEV</string>
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
-    <string name="error_read_after_write">Perubahan diblokir. Pengaturan tidak berubah.</string>
+    <string name="error_read_after_write">Android tidak menerapkan perubahan ini. Nilainya tetap seperti semula.</string>
     <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini.</string>
 
     <string name="setup_title">SETUP</string>
     <string name="setup_body">Berikan izin sekali dari komputer lewat ADB. Izin bertahan setelah reboot.</string>
-    <string name="action_copy_command">Salin Perintah</string>
-    <string name="action_check_permission">Cek Izin</string>
+    <string name="action_copy_command">Salin perintah</string>
+    <string name="action_check_permission">Cek izin</string>
     <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
-    <string name="tip_coloros_message">Aktifkan Disable permission monitoring di Developer Options sebelum menjalankan perintah. Mungkin perlu mengaktifkan ulang USB debugging.</string>
+    <string name="tip_coloros_message">Aktifkan opsi \"Disable permission monitoring\" di Developer Options sebelum menjalankan perintah. Mungkin perlu mengaktifkan ulang USB debugging.</string>
     <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
     <string name="tip_xiaomi_message">Aktifkan USB debugging (Security settings) di Developer Options lebih dulu. Mungkin perlu internet atau akun Mi.</string>
     <string name="tip_generic_title">SETUP ADB</string>
@@ -41,7 +41,7 @@
     <string name="adb_restore_title">ADB Restore</string>
     <string name="adb_restore_body">Ingat USB Debugging dan pulihkan saat Developer Options menyala. Wireless Debugging tidak pernah dipulihkan.</string>
     <string name="setup_grant_title">Setup Grant</string>
-    <string name="setup_grant_granted">Aktif</string>
+    <string name="setup_grant_granted">Diberikan</string>
     <string name="setup_grant_missing">Belum diberikan</string>
     <string name="full_reset_title">FULL RESET</string>
     <string name="full_reset_body">Soft Toggle mempertahankan opsi developer low-level (16 KB page size, MTE, ANGLE, Bluetooth offload). Full Reset mematikan Developer Options lewat Pengaturan Android dan dapat me-restart perangkat.</string>
@@ -50,12 +50,12 @@
     <string name="tile_subtitle_on_adb">Aktif • ADB ON</string>
     <string name="tile_subtitle_on">Aktif</string>
     <string name="tile_subtitle_off">Mati</string>
-    <string name="tile_subtitle_setup">Perlu Setup</string>
+    <string name="tile_subtitle_setup">Perlu setup</string>
 
     <string name="widget_toast_on">Developer Options aktif</string>
     <string name="widget_toast_off">Developer Options mati</string>
     <string name="widget_toast_failed">Perubahan gagal. Buka nodev untuk detailnya.</string>
-    <string name="widget_toast_setup">Perlu Setup</string>
+    <string name="widget_toast_setup">Perlu setup</string>
     <string name="widget_meta_adb_on">ADB ON</string>
     <string name="widget_meta_adb_off">ADB OFF</string>
     <string name="widget_label_circle">nodev · Lingkaran</string>

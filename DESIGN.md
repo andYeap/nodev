@@ -1,13 +1,13 @@
 # DESIGN.md
 
-> **Status:** Kontrak visual terkunci (**v2.2 — Nothing OS Dot-Matrix & Monospace Full Pairing + Solid Signal Red `ON`**, lolos audit `ui-ux-pro-max` & WCAG AA) — baca dokumen ini sebelum membuat atau mengubah UI, theme, widget, tile, atau komponen apa pun.
+> **Status:** Kontrak visual terkunci (**v2.2, Nothing OS Dot-Matrix & Monospace Full Pairing + Solid Signal Red `ON`**, lolos audit `ui-ux-pro-max` & WCAG AA), baca dokumen ini sebelum membuat atau mengubah UI, theme, widget, tile, atau komponen apa pun.
 
 ## 1. Aesthetic Thesis & Mode
 
 - **Style:** `Nothing OS Sculptural Hardware` *(Matte Monochrome + Polarity Flip + Dotted Telemetry Ring + satu aksen Signal Red)*
-- **Platform & Stack:** Android Native — Kotlin + Jetpack Compose + Material 3, plus Home Screen Widgets (`AppWidgetProvider` + `RemoteViews`: `1×1` Circle, `2×1` Capsule Pill, `2×2` Sculptural Dial) dan Quick Settings Tile (`TileService`)
-- **Primary Mode:** `Operate` — layar Home bersih & ikonik berpusat pada **1 Sakelar Lingkaran Besar** untuk **Soft Toggle** satu tap; pengaturan & detail teknis masuk ke layar/sheet **Pengaturan** terpisah
-- **One-Line Vibe:** Seperti sakelar perangkat keras presisi ala widget Nothing OS—tenang dalam matte monochrome, membalik polaritas secara dramatis saat aktif, dikelilingi cincin titik merah yang ikonik.
+- **Platform & Stack:** Android Native, Kotlin + Jetpack Compose + Material 3, plus Home Screen Widgets (`AppWidgetProvider` + `RemoteViews`: `1×1` Circle, `2×1` Capsule Pill, `2×2` Sculptural Dial) dan Quick Settings Tile (`TileService`)
+- **Primary Mode:** `Operate`: layar Home bersih & ikonik berpusat pada **1 Sakelar Lingkaran Besar** untuk **Soft Toggle** satu tap; pengaturan & detail teknis masuk ke layar/sheet **Pengaturan** terpisah
+- **One-Line Vibe:** Seperti sakelar perangkat keras presisi ala widget Nothing OS, tenang dalam matte monochrome, membalik polaritas secara dramatis saat aktif, dikelilingi cincin titik merah yang ikonik.
 
 ## 2. References (Adopt / Drop)
 
@@ -49,19 +49,19 @@
   - `radius.xl`: `28.dp` (ubin kanal dock bawah & kartu kebijakan)
   - `radius.2xl`: `32.dp` (widget `2×2` sculptural dial & siluet frame perangkat)
   - `radius.pill`: `999.dp` (dial utama `220×220.dp`, tombol utama/sekunder, widget `1×1` circle, widget `2×1` capsule)
-- **Dotted Telemetry Ring Grammar:** Cincin keliling titik halus berujung bulat (`dashCap = round`, `dashes = [0.2, 8]`, `strokeWeight = 1.8–2.0.dp`) — berwarna `accent.onSignal` (`alpha 0.75`) saat `ON` di atas Solid Signal Red, `ink.muted` (`alpha 0.35`) saat `OFF`, dan `semantic.warning` saat `SETUP`.
+- **Dotted Telemetry Ring Grammar:** Cincin keliling titik halus berujung bulat (`dashCap = round`, `dashes = [0.2, 8]`, `strokeWeight = 1.8–2.0.dp`), berwarna `accent.onSignal` (`alpha 0.75`) saat `ON` di atas Solid Signal Red, `ink.muted` (`alpha 0.35`) saat `OFF`, dan `semantic.warning` saat `SETUP`.
 - **Dot-Matrix Display & Full Monospace Pairing (tanpa Sans-Serif):**
   - Ikon **Power** (`9×9` grid lingkaran solid) di dalam `NodevPowerDial` serta widget `1×1` Circle & `2×2` Sculptural Dial tetap memakai vektor dot-matrix (tanpa stroke) agar tajam di semua kepadatan layar Android.
   - Font dot-matrix **`Doto`** (open-source, lisensi **SIL OFL-1.1**) dipakai untuk elemen display & judul pendek: status dial (`ON` / `OFF` / `SETUP`), brand layar (`NODEV`), judul layar/seksi (`PENGATURAN`, `SETUP`), dan judul kartu/ubin pendek (`USB DEBUG`, `WIRELESS`, dll.).
-  - Seluruh teks body, deskripsi, subjudul, label, metadata, dan command ADB memakai **`JetBrains Mono`** (open-source, lisensi **SIL OFL-1.1**) dengan *tabular numerals* (`tnum`) — **tanpa Sans-Serif**.
-- **Icon Tokens (Vektor saja — nol emoji):**
+  - Seluruh teks body, deskripsi, subjudul, label, metadata, dan command ADB memakai **`JetBrains Mono`** (open-source, lisensi **SIL OFL-1.1**) dengan *tabular numerals* (`tnum`), **tanpa Sans-Serif**.
+- **Icon Tokens (Vektor saja, nol emoji):**
   - `icon.sm = 16.dp`, `icon.md = 20.dp`, `icon.lg = 24.dp`, `icon.hero = 32.dp` (di dalam `NodevPowerDial`).
   - Stroke vektor seragam `1.8.dp–2.5.dp`, `strokeCap = Round`, `strokeJoin = Round`.
 - **Non-Color Signifiers:** `ON` = Polarity Flip + titik sinyal **solid** + label `ON / AKTIF`; `OFF` = permukaan matte netral + lingkaran **hollow** + label `OFF / MATI`.
 
 ## 5. Typography Hierarchy
 
-Gunakan pairing penuh dua font open-source (kompatibel lisensi MIT) yang di-bundle langsung di aplikasi — **tanpa Sans-Serif**:
+Gunakan pairing penuh dua font open-source (kompatibel lisensi MIT) yang di-bundle langsung di aplikasi, **tanpa Sans-Serif**:
 - **Display & Judul Pendek:** **`Doto`** (SIL OFL-1.1, dot-matrix bulat khas Nothing OS; gunakan uppercase untuk judul seksi/layar/ubin).
 - **Body, Subjudul, Label & Readout:** **`JetBrains Mono`** (SIL OFL-1.1, `fontFeatureSettings = "tnum"`).
 - **Catatan fallback `RemoteViews`:** Pada Home Screen Widgets (`AppWidgetProvider` + `RemoteViews`), gunakan bitmap/vektor dot-matrix untuk glyph ikonik (`ON`/`OFF`, ikon Power) atau fallback `FontFamily.Monospace` bila custom font tidak tersedia di host launcher tertentu.
@@ -80,7 +80,7 @@ Gunakan pairing penuh dua font open-source (kompatibel lisensi MIT) yang di-bund
 - **Base Grid:** `4.dp` (`4 / 8 / 12 / 16 / 20 / 24 / 28 / 32`)
 - **Screen Horizontal Padding:** `16.dp` (phone portrait `< 600.dp`), `24.dp` (landscape/tablet `>= 600.dp`)
 - **Adaptive Content Width:** `widthIn(max = 600.dp)` terpusat horizontal pada layar lebar/tablet Android 16 (`targetSdk = 36`)
-- **Home Composition:** Ultra-lapang *single focus* — `Top Bar` (`64.dp`) → `Centerpiece Dial Area` (`weight(1f)`, centered) → `Bottom Channels Dock` (2 kolom, gap `12.dp`) → `Gesture Bar` (`24.dp`).
+- **Home Composition:** Ultra-lapang *single focus*, `Top Bar` (`64.dp`) → `Centerpiece Dial Area` (`weight(1f)`, centered) → `Bottom Channels Dock` (2 kolom, gap `12.dp`) → `Gesture Bar` (`24.dp`).
 
 ## 7. Core Reusable Components & Surfaces
 
@@ -88,12 +88,12 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 
 - **`NodevPowerDial`**: Sakelar lingkaran utama **`220×220.dp`** (`radius.pill`) dengan **cincin titik halus `2.dp`**, ikon **Power Dot-Matrix**, dan status **`ON` / `OFF` / `SETUP`** dengan font **`Doto`**. Saat **`ON`** memakai **Solid Signal Red (`accent.signalSurface` `#D71921`) + putih `#FFFFFF` (`5.18:1`)**.
 - **`NodevChannelWidgetTile`**: Ubin dock **2 kolom seimbang** (`radius.xl`, tinggi min `132.dp`), polarity flip (`bg.activeSurface`) saat aktif, ikon vektor `24.dp` + titik sinyal, judul **`Doto` uppercase (`15.sp`)**, dan status **`JetBrains Mono` (`12.sp`)**.
-- **`NodevSwitch`**: Pill `52×28.dp` — ON: `bg.activeSurface` + thumb `accent.signalOnActive`; OFF: `bg.surfaceSubtle` + thumb `ink.muted`.
+- **`NodevSwitch`**: Pill `52×28.dp`, ON: `bg.activeSurface` + thumb `accent.signalOnActive`; OFF: `bg.surfaceSubtle` + thumb `ink.muted`.
 - **`NodevButton`**: `Primary` (pill `999.dp`, `52.dp`, `bg.activeSurface` + `ink.onActive`), `Secondary` (pill `999.dp`, `52.dp`, `bg.surface` + border `1.dp`), `Compact` (`16.dp`, `48.dp`).
-- **`NodevErrorBanner` (Persistent Error + Recovery)**: Muncul di bawah dial ketika *read-after-write check* gagal atau **Advanced Protection Mode (AAPM)** memblokir perubahan; **tidak auto-dismiss** sampai teratasi atau user menekan **`Tutup`**, dilengkapi tombol **`Coba Lagi`** (`minHeight = 48.dp`). Error dari Widget/QS Tile wajib dipersist agar ikut muncul saat `MainActivity` dibuka.
+- **`NodevErrorBanner` (Persistent Error + Recovery)**: Muncul di bawah dial ketika *read-after-write check* gagal atau **Advanced Protection Mode (AAPM)** memblokir perubahan; **tidak auto-dismiss** sampai teratasi atau user menekan **`Tutup`**, dilengkapi tombol **`Coba lagi`** (`minHeight = 48.dp`). Error dari Widget/QS Tile wajib dipersist agar ikut muncul saat `MainActivity` dibuka.
 - **`NodevInfoBanner`**: Banner tips OEM otomatis (Realme UI / ColorOS *Disable permission monitoring*, Xiaomi *USB debugging (Security settings)*).
 - **Layar Pengaturan (`Screen / 05`)**: Menampung **Debugging Sync** (default ON), **ADB Restore** (default OFF), status **Setup Grant**, serta kartu **Full Reset** + tombol `Buka Developer Options` agar layar Home tetap bersih.
-- **Layar Setup (`Screen / 06`)**: Menampilkan dial kompak `SETUP`, blok command ADB monospace (`Salin Perintah` & `Cek Izin`), dan `NodevInfoBanner` tips OEM.
+- **Layar Setup (`Screen / 06`)**: Menampilkan dial kompak `SETUP`, blok command ADB monospace (`Salin perintah` & `Cek izin`), dan `NodevInfoBanner` tips OEM.
 - **Home Screen Widgets (`AppWidgetProvider` + `RemoteViews`)**:
   - **`1×1` Full Circle** (`96×96.dp`, `radius.pill`): Polarity flip + dotted ring + ikon Power + `ON`/`OFF`.
   - **`2×1` Capsule Pill** (`224×84.dp`, `radius.pill`): Knob ikon kiri + status + `ADB ON`/`ADB OFF` + titik sinyal merah.
@@ -108,12 +108,12 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 - **Reduced Motion:** Wajib menghormati pengaturan *Remove Animations* sistem (turun ke transisi instan).
 - **Jetpack Compose Guardrails (`ui-ux-pro-max`):**
   - Gunakan `@Immutable` pada seluruh model UI state (`DeveloperUiState`, dsb.) dan hindari parameter mutable.
-  - Semua warna, radius, dan spacing wajib diambil dari `CompositionLocal` / `NodevTheme` tokens — **nol raw hex** di layar/komponen.
+  - Semua warna, radius, dan spacing wajib diambil dari `CompositionLocal` / `NodevTheme` tokens, **nol raw hex** di layar/komponen.
   - Gunakan `remember` hanya untuk state UI lokal (bukan state bisnis).
 
 ## 9. Platform & Accessibility Floor
 
-- **Touch Targets:** Minimum `48.dp × 48.dp` untuk semua kontrol interaktif (termasuk tombol ikon Pengaturan, tombol Kembali, dan aksi `Coba Lagi` / `Tutup`).
+- **Touch Targets:** Minimum `48.dp × 48.dp` untuk semua kontrol interaktif (termasuk tombol ikon Pengaturan, tombol Kembali, dan aksi `Coba lagi` / `Tutup`).
 - **Edge-to-Edge & Safe Areas:** Wajib `enableEdgeToEdge()` dengan `WindowInsets.safeDrawing` (status bar, navigation/gesture bar, display cutout) sesuai Android 16 (`targetSdk = 36`).
 - **Font Scaling:** Seluruh layar dibungkus scroll container yang aman hingga font scaling `200%` tanpa clipping.
 - **TalkBack & Semantics:**
@@ -124,26 +124,27 @@ Bangun fondasi ini terlebih dahulu di `ui/theme/` dan `ui/components/` sebelum m
 
 ## 10. Anti-Patterns ("Never Do")
 
-- Jangan menumpuk kartu form, teks `adb_enabled = 1`, dan pengaturan di layar Home — jaga Home tetap lapang & ikonik.
+- Jangan menumpuk kartu form, teks `adb_enabled = 1`, dan pengaturan di layar Home, jaga Home tetap lapang & ikonik.
 - Jangan pakai `ElevatedCard` atau `shadowElevation > 0.dp` (blur drop shadow merusak grammar Matte Sculptural Hardware).
 - Jangan pakai border `1.dp` di setiap kartu standar (kedalaman berasal dari matte surface stepping & polarity flip).
 - Jangan pakai lebih dari 1 warna aksen Signal Red atau warna neon/ungu starter Material (`#6750A4`).
 - Jangan pakai `#000000` murni untuk kanvas Dark Mode atau `#FFFFFF` murni untuk kanvas utama Light Mode.
-- Jangan gunakan **emoji** sebagai ikon UI atau kontrol sistem — selalu gunakan ikon vektor konsisten.
-- Jangan menyembunyikan error gagal toggle di dalam Toast yang menghilang otomatis — wajib tampil persisten di `NodevErrorBanner` dengan aksi recovery.
+- Jangan gunakan **emoji** sebagai ikon UI atau kontrol sistem, selalu gunakan ikon vektor konsisten.
+- Jangan menyembunyikan error gagal toggle di dalam Toast yang menghilang otomatis, wajib tampil persisten di `NodevErrorBanner` dengan aksi recovery.
 - Jangan menggunakan ukuran teks di bawah `11.sp` (`12.sp` untuk body/readout mono).
 
 ## 11. FigCraft Blueprint & Exports
 
 - **Source file:** `figcraft/nodev.figcraft` (3 halaman: `00 — UI Kit`, `01 — Screens`, `02 — System Surfaces`; Variable Collection `Colors` mode `Light` & `Dark`; **`design.audit`: `0` temuan `high`** pada iterasi v2.2).
-- **Catatan tipografi mockup:** `figcraft/nodev.figcraft` dan seluruh 9 ekspor PNG 2× di `docs/design/*.png` sudah **sinkron penuh dengan v2.2** memakai **`Doto`** (dot-matrix, terpasang di `~/.local/share/fonts/Doto/`) untuk display/brand/judul pendek dan **`JetBrainsMono Nerd Font Mono`** (`tnum`) untuk seluruh body, subjudul, label, tombol, dan command ADB — sementara Android 16 Quick Settings Shade tetap memakai `Inter` untuk merefleksikan font sistem OS.
+- **Catatan tipografi mockup:** `figcraft/nodev.figcraft` dan seluruh 9 ekspor PNG 2× di `docs/design/*.png` sudah **sinkron penuh dengan v2.2** memakai **`Doto`** (dot-matrix, terpasang di `~/.local/share/fonts/Doto/`) untuk display/brand/judul pendek dan **`JetBrainsMono Nerd Font Mono`** (`tnum`) untuk seluruh body, subjudul, label, tombol, dan command ADB, sementara Android 16 Quick Settings Shade tetap memakai `Inter` untuk merefleksikan font sistem OS.
+- **Catatan copy:** label tombol berbahasa Indonesia memakai sentence case (`Coba lagi`, `Cek izin`, `Salin perintah`). Mockup PNG di bawah dan `figcraft/nodev.figcraft` masih Title Case sampai diekspor ulang.
 - **Ekspor blueprint PNG 2× (`docs/design/`):**
-  - `docs/design/00-ui-kit.png` — token warna Matte Monochrome + Signal Red, skala tipografi, dotted ring grammar, dan seluruh reusable component set `Nodev*`.
-  - `docs/design/01-home-on-light.png` — Home `ON` (Light: Obsidian dial + red dotted ring).
-  - `docs/design/02-home-on-dark.png` — Home `ON` (Dark: Alabaster dial + red dotted ring).
-  - `docs/design/03-home-off-light.png` — Home `OFF` (Light).
-  - `docs/design/04-home-off-dark.png` — Home `OFF` (Dark).
-  - `docs/design/05-settings-dark.png` — Layar **Pengaturan** (**Debugging Sync**, **ADB Restore**, **Setup Grant**, **Full Reset**).
-  - `docs/design/06-setup-grant-light.png` — State **Setup Grant** belum aktif + command ADB & tips Realme UI / ColorOS.
-  - `docs/design/07-error-aapm-dark.png` — State **Persistent Error** (*read-after-write* / AAPM) dengan aksi `Coba Lagi` & `Tutup`.
-  - `docs/design/08-system-surfaces.png` — Home Screen Widgets (`1×1` Circle, `2×1` Capsule Pill, `2×2` Sculptural Dial, Light & Dark) dan Quick Settings Tile Android 16 (`TileService`).
+  - `docs/design/00-ui-kit.png`: token warna Matte Monochrome + Signal Red, skala tipografi, dotted ring grammar, dan seluruh reusable component set `Nodev*`.
+  - `docs/design/01-home-on-light.png`: Home `ON` (Light: Obsidian dial + red dotted ring).
+  - `docs/design/02-home-on-dark.png`: Home `ON` (Dark: Alabaster dial + red dotted ring).
+  - `docs/design/03-home-off-light.png`: Home `OFF` (Light).
+  - `docs/design/04-home-off-dark.png`: Home `OFF` (Dark).
+  - `docs/design/05-settings-dark.png`: Layar **Pengaturan** (**Debugging Sync**, **ADB Restore**, **Setup Grant**, **Full Reset**).
+  - `docs/design/06-setup-grant-light.png`: State **Setup Grant** belum aktif + command ADB & tips Realme UI / ColorOS.
+  - `docs/design/07-error-aapm-dark.png`: State **Persistent Error** (*read-after-write* / AAPM) dengan aksi `Coba lagi` & `Tutup`.
+  - `docs/design/08-system-surfaces.png`: Home Screen Widgets (`1×1` Circle, `2×1` Capsule Pill, `2×2` Sculptural Dial, Light & Dark) dan Quick Settings Tile Android 16 (`TileService`).

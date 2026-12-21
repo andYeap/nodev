@@ -12,7 +12,7 @@ nodev menulis `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` memakai izin `WRITE
 adb shell pm grant io.github.andyeap.nodev android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Setiap perubahan diverifikasi dengan *read-after-write*. Kegagalan (termasuk blokir Advanced Protection Mode) tampil persisten dengan aksi `Coba Lagi` dan `Tutup`.
+Setiap perubahan diverifikasi dengan *read-after-write*. Kegagalan (termasuk blokir Advanced Protection Mode) tampil persisten dengan aksi `Coba lagi` dan `Tutup`.
 
 Opsi di Pengaturan: **Debugging Sync** (ikut mematikan USB/Wireless Debugging, default aktif), **ADB Restore** (memulihkan USB Debugging saat ON, default mati), dan pintasan **Full Reset**.
 

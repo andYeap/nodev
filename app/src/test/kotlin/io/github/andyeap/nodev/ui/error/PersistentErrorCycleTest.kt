@@ -32,7 +32,7 @@ class PersistentErrorCycleTest {
         rule.setContent { NodevTheme { NodevApp(holder, onCopyCommand = {}) } }
     }
 
-    private val readAfterWriteText = "The change was blocked. The setting did not change."
+    private val readAfterWriteText = "Android did not apply the change. The setting kept its old value."
 
     @Test
     fun `Coba Lagi yang masih gagal mempertahankan banner`() {

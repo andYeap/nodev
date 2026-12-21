@@ -19,7 +19,7 @@
     <string name="brand">NODEV</string>
     <string name="channel_usb">USB DEBUG</string>
     <string name="channel_wireless">WIRELESS</string>
-    <string name="error_read_after_write">The change was blocked. The setting did not change.</string>
+    <string name="error_read_after_write">Android did not apply the change. The setting kept its old value.</string>
     <string name="error_aapm">Advanced Protection Mode blocked this change.</string>
 
     <string name="setup_title">SETUP</string>
@@ -27,7 +27,7 @@
     <string name="action_copy_command">Copy command</string>
     <string name="action_check_permission">Check permission</string>
     <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
-    <string name="tip_coloros_message">Enable Disable permission monitoring in Developer Options before running the command. You may need to toggle USB debugging again.</string>
+    <string name="tip_coloros_message">Turn on \"Disable permission monitoring\" in Developer Options before running the command. You may need to toggle USB debugging again.</string>
     <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
     <string name="tip_xiaomi_message">Enable USB debugging (Security settings) in Developer Options first. It may need internet or a Mi account.</string>
     <string name="tip_generic_title">ADB SETUP</string>
@@ -49,8 +49,8 @@
 
     <string name="tile_subtitle_on_adb">Active • ADB ON</string>
     <string name="tile_subtitle_on">Active</string>
-    <string name="tile_subtitle_off">Off</string>
-    <string name="tile_subtitle_setup">Needs Setup</string>
+    <string name="tile_subtitle_off">Inactive</string>
+    <string name="tile_subtitle_setup">Setup required</string>
 
     <string name="widget_toast_on">Developer Options on</string>
     <string name="widget_toast_off">Developer Options off</string>

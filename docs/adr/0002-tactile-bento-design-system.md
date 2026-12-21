@@ -11,5 +11,5 @@ Untuk seluruh permukaan UI `nodev` (`MainActivity`, Pengaturan, Home Screen Widg
 ## Consequences
 
 - Semua layar mengikuti hierarki visual di `figcraft/nodev.figcraft` dan PNG blueprint `docs/design/*.png`: nol blur shadow (`0.dp`), tanpa border kaku pada kartu standar, dan tanpa tumpukan pengaturan di layar Home.
-- Kegagalan **Soft Toggle** (termasuk dari Widget/QS Tile) wajib dipersist dan ditampilkan lewat `NodevErrorBanner` dengan aksi recovery (`Coba Lagi`, `Tutup`), bukan hanya Toast sementara.
+- Kegagalan **Soft Toggle** (termasuk dari Widget/QS Tile) wajib dipersist dan ditampilkan lewat `NodevErrorBanner` dengan aksi recovery (`Coba lagi`, `Tutup`), bukan hanya Toast sementara.
 - Tiket fondasi `ui/theme/` dan `ui/components/` (`NodevPowerDial`, `NodevChannelWidgetTile`, `NodevSwitch`, `NodevButton`, `NodevErrorBanner`, `NodevInfoBanner`) harus dikerjakan lebih dulu sebelum merakit layar fitur.

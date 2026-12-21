@@ -83,6 +83,7 @@ fun NodevPowerDial(
         modifier = modifier
             .size(size)
             .pressScale(source)
+            .nodevFocusRing(source, CircleShape)
             .clip(CircleShape)
             .background(container)
             .clickable(role = Role.Button, interactionSource = source, indication = null, onClick = onClick)
