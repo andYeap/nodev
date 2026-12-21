@@ -30,6 +30,15 @@ data class NodevPolicy(
 /** Status USB Debugging yang diingat untuk **ADB Restore**. */
 data class AdbSnapshot(val usbDebugging: Boolean)
 
+/** Batas kedaluwarsa data **WirelessPeer** bila tidak ada heartbeat baru (90 detik). */
+const val WIRELESS_PEER_TTL_MILLIS = 90_000L
+
+/** Data PC yang terakhir terhubung ke Wireless Debugging beserta timestamp deteksinya. */
+data class WirelessPeer(
+    val host: String,
+    val lastSeenMillis: Long,
+)
+
 /**
  * Error yang tetap tampil sampai teratasi atau ditutup pengguna.
  * [partial]: Developer Options sudah berubah, kanal belum. [channel]: kegagalan satu kanal yang diketuk sendiri.
@@ -89,6 +98,21 @@ interface PlatformGateway {
     fun savePersistentError(error: PersistentError)
 
     fun clearPersistentError()
+
+    fun loadWirelessPeer(): WirelessPeer?
+
+    fun saveWirelessPeer(peer: WirelessPeer)
+
+    fun clearWirelessPeer()
+
+    /** Waktu saat ini dalam milidetik untuk evaluasi TTL **WirelessPeer**. */
+    fun nowMillis(): Long
+
+    /**
+     * Mendaftarkan [listener] yang dipanggil saat **WirelessPeer** disimpan atau dihapus.
+     * Mengembalikan fungsi untuk melepas pendaftaran.
+     */
+    fun observeWirelessPeerChanges(listener: () -> Unit): () -> Unit
 
     /** Meminta Home Screen Widget dan Quick Settings Tile memperbarui tampilannya. */
     fun requestSurfaceRefresh()

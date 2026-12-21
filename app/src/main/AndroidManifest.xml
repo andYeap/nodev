@@ -64,6 +64,15 @@
                 android:resource="@xml/widget_dial_info" />
         </receiver>
 
+        <receiver
+            android:name=".wireless.WirelessPeerReceiver"
+            android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS">
+            <intent-filter>
+                <action android:name="io.github.andyeap.nodev.action.WIRELESS_PEER_STATUS" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".tile.NodevTileService"
             android:exported="true"

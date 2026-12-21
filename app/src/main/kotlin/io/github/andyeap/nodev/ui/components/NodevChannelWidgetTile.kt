@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -41,13 +42,14 @@ fun NodevChannelWidgetTile(
     modifier: Modifier = Modifier,
     icon: ImageVector = NodevIcons.PowerDotMatrix,
     enabled: Boolean = true,
+    stateDescriptionText: String? = null,
 ) {
     val colors = NodevTheme.colors
     val dimens = NodevTheme.dimens
     val container = if (active) colors.activeSurface else colors.surface
     val content = if (active) colors.onActive else colors.inkPrimary
     val secondary = if (active) colors.onActive else colors.inkSecondary
-    val stateText = stringResource(if (active) R.string.tile_state_on else R.string.tile_state_off)
+    val stateText = stateDescriptionText ?: stringResource(if (active) R.string.tile_state_on else R.string.tile_state_off)
     val source = remember { MutableInteractionSource() }
 
     Column(
@@ -78,7 +80,13 @@ fun NodevChannelWidgetTile(
         }
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space1)) {
             Text(text = title, style = NodevTheme.typography.title, color = content)
-            Text(text = status, style = NodevTheme.typography.readout, color = secondary)
+            Text(
+                text = status,
+                style = NodevTheme.typography.readout,
+                color = secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

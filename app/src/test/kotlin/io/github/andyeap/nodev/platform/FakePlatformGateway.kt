@@ -23,6 +23,10 @@ class FakePlatformGateway(
     private var policy = NodevPolicy()
     private var snapshot: AdbSnapshot? = null
     private var persistentError: PersistentError? = null
+    private var wirelessPeer: WirelessPeer? = null
+    private val wirelessPeerListeners = mutableListOf<() -> Unit>()
+
+    var currentTimeMillis: Long = 0L
 
     var surfaceRefreshCount = 0
         private set
@@ -65,6 +69,26 @@ class FakePlatformGateway(
 
     override fun clearPersistentError() {
         persistentError = null
+    }
+
+    override fun loadWirelessPeer(): WirelessPeer? = wirelessPeer
+
+    override fun saveWirelessPeer(peer: WirelessPeer) {
+        wirelessPeer = peer
+        wirelessPeerListeners.toList().forEach { it() }
+    }
+
+    override fun clearWirelessPeer() {
+        val hadPeer = wirelessPeer != null
+        wirelessPeer = null
+        if (hadPeer) wirelessPeerListeners.toList().forEach { it() }
+    }
+
+    override fun nowMillis(): Long = currentTimeMillis
+
+    override fun observeWirelessPeerChanges(listener: () -> Unit): () -> Unit {
+        wirelessPeerListeners += listener
+        return { wirelessPeerListeners -= listener }
     }
 
     override fun requestSurfaceRefresh() {

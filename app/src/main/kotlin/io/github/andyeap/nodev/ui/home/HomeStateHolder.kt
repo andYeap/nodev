@@ -9,8 +9,17 @@ import io.github.andyeap.nodev.core.ToggleOutcome
 import io.github.andyeap.nodev.platform.DebugChannel
 import io.github.andyeap.nodev.platform.PersistentError
 import io.github.andyeap.nodev.platform.PlatformGateway
+import io.github.andyeap.nodev.platform.WIRELESS_PEER_TTL_MILLIS
 import io.github.andyeap.nodev.ui.components.DialState
 import io.github.andyeap.nodev.ui.settings.SettingsStateHolder
+
+/** Status koneksi ringkas untuk ubin `WIRELESS` di layar Home. */
+@Immutable
+sealed interface WirelessConnectionState {
+    data object Off : WirelessConnectionState
+    data object Active : WirelessConnectionState
+    data class Connected(val host: String) : WirelessConnectionState
+}
 
 @Immutable
 data class HomeUiState(
@@ -20,6 +29,8 @@ data class HomeUiState(
     val error: PersistentError?,
     /** `true` hanya sesudah pengguna menekan "Cek izin" dan izin masih belum terdeteksi. */
     val setupCheckMissing: Boolean = false,
+    val wirelessConnection: WirelessConnectionState =
+        if (dial == DialState.On && wirelessDebugging) WirelessConnectionState.Active else WirelessConnectionState.Off,
 )
 
 /** Menjembatani layar Home dan [NodevController]. [onToggled] dipanggil hanya saat **Soft Toggle** berhasil (haptik). */
@@ -80,6 +91,17 @@ class HomeStateHolder(
         refresh()
     }
 
+    /** Memantau perubahan **WirelessPeer** dari broadcast receiver dan menyegarkan [ui]. */
+    fun observeWirelessPeerChanges(): () -> Unit = gateway.observeWirelessPeerChanges { refresh() }
+
+    /** Sisa umur TTL **WirelessPeer** yang sedang aktif, atau `null` bila tidak ada peer valid. */
+    fun remainingWirelessTtlMillis(): Long? {
+        val peer = gateway.loadWirelessPeer() ?: return null
+        val age = gateway.nowMillis() - peer.lastSeenMillis
+        if (age < 0L || age > WIRELESS_PEER_TTL_MILLIS) return null
+        return WIRELESS_PEER_TTL_MILLIS - age
+    }
+
     private fun read(): HomeUiState {
         val state = controller.readState()
         val dial = when {
@@ -87,6 +109,28 @@ class HomeStateHolder(
             state.developerOptions -> DialState.On
             else -> DialState.Off
         }
-        return HomeUiState(dial, state.usbDebugging, state.wirelessDebugging, gateway.loadPersistentError())
+        val wirelessConnection = resolveWirelessConnection(state.developerOptions, state.wirelessDebugging)
+        return HomeUiState(
+            dial = dial,
+            usbDebugging = state.usbDebugging,
+            wirelessDebugging = state.wirelessDebugging,
+            error = gateway.loadPersistentError(),
+            wirelessConnection = wirelessConnection,
+        )
+    }
+
+    private fun resolveWirelessConnection(developerOptions: Boolean, wirelessDebugging: Boolean): WirelessConnectionState {
+        val storedPeer = gateway.loadWirelessPeer()
+        if (!developerOptions || !wirelessDebugging) {
+            if (storedPeer != null) gateway.clearWirelessPeer()
+            return WirelessConnectionState.Off
+        }
+        if (storedPeer == null) return WirelessConnectionState.Active
+        val age = gateway.nowMillis() - storedPeer.lastSeenMillis
+        if (age < 0L || age > WIRELESS_PEER_TTL_MILLIS) {
+            gateway.clearWirelessPeer()
+            return WirelessConnectionState.Active
+        }
+        return WirelessConnectionState.Connected(storedPeer.host)
     }
 }
