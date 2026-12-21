@@ -31,6 +31,7 @@ Rilis: push tag `v*` memicu `.github/workflows/release.yml` yang membuat APK dan
 - `DESIGN.md`: kontrak visual (Nothing OS Sculptural Hardware v2.2)
 - `GLOSSARY.md`: istilah domain
 - `docs/adr/`: keputusan arsitektur
+- `docs/wireless-broadcast.md`: kontrak explicit broadcast status peer Wireless Debugging (untuk `wconnect` dan skrip PC lain)
 - `docs/research/android-16-toggle-developer-options.md`: riset teknis
 - `docs/verification/realme-13-plus-android-16.md`: checklist uji fisik
 
