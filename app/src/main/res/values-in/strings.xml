@@ -36,7 +36,7 @@
     <string name="action_copy_command">Salin perintah</string>
     <string name="action_check_permission">Cek izin</string>
     <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
-    <string name="tip_coloros_message">Aktifkan opsi \"Disable permission monitoring\" di Developer Options sebelum menjalankan perintah. Mungkin perlu mengaktifkan ulang USB debugging.</string>
+    <string name="tip_coloros_message">Aktifkan \"Nonaktifkan pemantauan izin\" (\"Disable permission monitoring\" atau \"Disable system optimization\") di Developer Options dan pakai mode USB Transfer file sebelum menjalankan perintah. Jika masih ditolak, restart 1x dengan opsi tetap aktif.</string>
     <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
     <string name="tip_xiaomi_message">Aktifkan USB debugging (Security settings) di Developer Options lebih dulu. Mungkin perlu internet atau akun Mi.</string>
     <string name="tip_generic_title">SETUP ADB</string>

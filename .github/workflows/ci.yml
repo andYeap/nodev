@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [baseline, master, main]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -17,8 +17,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Uji skrip bantu
         run: bash scripts/test-summary.test.sh
-      - name: Unit test dan build debug
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Unit test, build debug, dan build release
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

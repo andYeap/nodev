@@ -14,7 +14,7 @@ Layout single-context (`GLOSSARY.md` dan `docs/adr/` di root repo). Lihat `docs/
 
 ### UI & Design System
 
-Semua layar, komponen, dan state UI WAJIB mengikuti gaya visual serta token di `DESIGN.md`. Baca `DESIGN.md` sebelum membangun atau mengubah UI apa pun, dan tegakkan seluruh aturan "Never Do" saat review.
+Perubahan layar, komponen, dan state UI mengikuti token serta gaya di `DESIGN.md`.
 
 ### Pemeriksaan
 

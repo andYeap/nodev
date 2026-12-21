@@ -36,7 +36,7 @@
     <string name="action_copy_command">Copy command</string>
     <string name="action_check_permission">Check permission</string>
     <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
-    <string name="tip_coloros_message">Turn on \"Disable permission monitoring\" in Developer Options before running the command. You may need to toggle USB debugging again.</string>
+    <string name="tip_coloros_message">Turn on \"Disable permission monitoring\" (or \"Disable system optimization\") in Developer Options and set USB to File Transfer before running the command. If still blocked, restart once with it enabled.</string>
     <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
     <string name="tip_xiaomi_message">Enable USB debugging (Security settings) in Developer Options first. It may need internet or a Mi account.</string>
     <string name="tip_generic_title">ADB SETUP</string>
