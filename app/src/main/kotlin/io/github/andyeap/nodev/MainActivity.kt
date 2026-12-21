@@ -1,15 +1,15 @@
 package io.github.andyeap.nodev
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.andyeap.nodev.platform.AndroidPlatformGateway
-import io.github.andyeap.nodev.ui.home.HomeScreen
 import io.github.andyeap.nodev.ui.home.HomeStateHolder
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -28,13 +28,13 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             NodevTheme {
-                HomeScreen(
-                    ui = holder.ui,
-                    onToggle = holder::onDialClick,
-                    onDismissError = holder::onDismissError,
-                    onOpenSettings = {},
-                )
+                NodevApp(holder, onCopyCommand = ::copyToClipboard)
             }
         }
+    }
+
+    private fun copyToClipboard(text: String) {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("nodev", text))
     }
 }

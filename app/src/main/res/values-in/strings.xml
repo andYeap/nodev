@@ -21,4 +21,15 @@
     <string name="channel_wireless">WIRELESS</string>
     <string name="error_read_after_write">Perubahan diblokir. Pengaturan tidak berubah.</string>
     <string name="error_aapm">Advanced Protection Mode memblokir perubahan ini.</string>
+
+    <string name="setup_title">SETUP</string>
+    <string name="setup_body">Berikan izin sekali dari komputer lewat ADB. Izin bertahan setelah reboot.</string>
+    <string name="action_copy_command">Salin Perintah</string>
+    <string name="action_check_permission">Cek Izin</string>
+    <string name="tip_coloros_title">REALME / OPPO / ONEPLUS</string>
+    <string name="tip_coloros_message">Aktifkan Disable permission monitoring di Developer Options sebelum menjalankan perintah. Mungkin perlu mengaktifkan ulang USB debugging.</string>
+    <string name="tip_xiaomi_title">XIAOMI / REDMI / POCO</string>
+    <string name="tip_xiaomi_message">Aktifkan USB debugging (Security settings) di Developer Options lebih dulu. Mungkin perlu internet atau akun Mi.</string>
+    <string name="tip_generic_title">SETUP ADB</string>
+    <string name="tip_generic_message">Aktifkan USB debugging, sambungkan ponsel ke komputer, lalu jalankan perintah di atas.</string>
 </resources>
