@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 
@@ -32,7 +33,7 @@ fun NodevSwitch(
             .width(52.dp)
             .heightIn(min = dimens.minTouchTarget)
             .pressScale(source)
-            .nodevFocusRing(source, CircleShape)
+            .nodevFocusRing(around = DpSize(52.dp, 28.dp))
             .toggleable(
                 value = checked,
                 enabled = enabled,

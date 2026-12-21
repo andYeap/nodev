@@ -37,7 +37,7 @@ class SetupFlowTest {
     }
 
     @Test
-    fun `Salin Perintah menyalin perintah grant yang tepat`() {
+    fun `Salin perintah menyalin perintah grant yang tepat`() {
         val copied = mutableListOf<String>()
         app(FakePlatformGateway(setupGranted = false), copied)
 
@@ -47,7 +47,7 @@ class SetupFlowTest {
     }
 
     @Test
-    fun `Cek Izin tetap di Setup selama izin belum ada`() {
+    fun `Cek izin tetap di Setup selama izin belum ada`() {
         app(FakePlatformGateway(setupGranted = false))
 
         rule.onNodeWithText("Check permission").performClick()
@@ -56,7 +56,7 @@ class SetupFlowTest {
     }
 
     @Test
-    fun `Cek Izin pindah ke Home setelah izin diberikan dari PC`() {
+    fun `Cek izin pindah ke Home setelah izin diberikan dari PC`() {
         val gateway = FakePlatformGateway(setupGranted = false)
         app(gateway)
 

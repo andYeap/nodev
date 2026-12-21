@@ -45,7 +45,7 @@ fun NodevButton(
             .defaultMinSize(minHeight = minHeight)
             .pressScale(source)
             .alpha(if (enabled) 1f else 0.4f)
-            .nodevFocusRing(source, shape)
+            .nodevFocusRing(if (style == NodevButtonStyle.Compact) dimens.radiusMd else dimens.radiusPill)
             .clip(shape)
             .background(container)
             .then(

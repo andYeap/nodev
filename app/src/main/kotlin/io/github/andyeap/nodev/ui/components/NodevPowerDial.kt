@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.github.andyeap.nodev.R
 import io.github.andyeap.nodev.ui.theme.NodevTheme
 import io.github.andyeap.nodev.ui.theme.flipSpec
-import io.github.andyeap.nodev.ui.theme.rememberReducedMotion
+import io.github.andyeap.nodev.ui.theme.LocalReducedMotion
 
 @Immutable
 enum class DialState { On, Off, Setup }
@@ -51,7 +51,7 @@ fun NodevPowerDial(
 ) {
     val colors = NodevTheme.colors
     val on = state == DialState.On
-    val spec = flipSpec<Color>(rememberReducedMotion())
+    val spec = flipSpec<Color>(LocalReducedMotion.current)
     val container by animateColorAsState(if (on) colors.signalSurface else colors.surface, spec, label = "dialContainer")
     val content by animateColorAsState(if (on) colors.onSignal else colors.inkPrimary, spec, label = "dialContent")
     val ring by animateColorAsState(
@@ -83,7 +83,7 @@ fun NodevPowerDial(
         modifier = modifier
             .size(size)
             .pressScale(source)
-            .nodevFocusRing(source, CircleShape)
+            .nodevFocusRing()
             .clip(CircleShape)
             .background(container)
             .clickable(role = Role.Button, interactionSource = source, indication = null, onClick = onClick)

@@ -74,4 +74,37 @@ class HomeStateHolderTest {
         reopened.onDismissError()
         assertNull(reopened.ui.error)
     }
+
+    @Test
+    fun `Coba lagi setelah kegagalan kanal tidak membalik Developer Options`() {
+        val gateway = FakePlatformGateway().also {
+            it.write(GlobalSetting.DevelopmentSettings, true)
+            it.write(GlobalSetting.UsbDebugging, true)
+            it.blockedSettings = setOf(GlobalSetting.UsbDebugging)
+        }
+        val holder = holder(gateway)
+        holder.onDialClick() // OFF: Developer Options mati, USB gagal dimatikan
+        assertEquals(PersistentError.ChannelsReadAfterWrite, holder.ui.error)
+        gateway.blockedSettings = emptySet()
+
+        holder.onRetryClick()
+
+        assertEquals(DialState.Off, holder.ui.dial)
+        assertEquals(false, holder.ui.usbDebugging)
+        assertNull(holder.ui.error)
+    }
+
+    @Test
+    fun `Coba lagi setelah kegagalan inti menjalankan toggle lagi`() {
+        val gateway = FakePlatformGateway(silentlyBlocksWrites = true)
+        val holder = holder(gateway)
+        holder.onDialClick()
+        assertEquals(PersistentError.ReadAfterWrite, holder.ui.error)
+        gateway.silentlyBlocksWrites = false
+
+        holder.onRetryClick()
+
+        assertEquals(DialState.On, holder.ui.dial)
+        assertNull(holder.ui.error)
+    }
 }

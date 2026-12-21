@@ -65,7 +65,7 @@ class NodevDialTileBannerTest {
         rule.setContent { NodevTheme { NodevPowerDial(DialState.On, onClick = {}, modifier = Modifier.testTag("dial")) } }
 
         rule.onNodeWithTag("dial")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Active"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On"))
     }
 
     @Test

@@ -43,6 +43,16 @@ class HomeStateHolder(
         refresh()
     }
 
+    /**
+     * `Coba lagi` pada banner: setelah kegagalan kanal, Developer Options sudah berubah, jadi hanya langkah kanal
+     * yang diulang. Pada kegagalan lain state tidak berubah dan **Soft Toggle** diulang.
+     */
+    fun onRetryClick() {
+        val outcome = if (gateway.loadPersistentError()?.partial == true) controller.retryChannels() else controller.toggle()
+        if (outcome is ToggleOutcome.Applied) onToggled()
+        refresh()
+    }
+
     fun onDismissError() {
         gateway.clearPersistentError()
         refresh()

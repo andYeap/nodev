@@ -1,5 +1,6 @@
 package io.github.andyeap.nodev.widget
 
+import android.widget.TextView
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -62,7 +63,7 @@ class WidgetSyncTest {
         gateway.requestSurfaceRefresh()
 
         listOf(circleId, capsuleId, dialId).forEach { id ->
-            val text = shadowOf(manager).getViewFor(id).findViewById<android.widget.TextView>(R.id.on_status).text.toString()
+            val text = shadowOf(manager).getViewFor(id).findViewById<TextView>(R.id.on_status).text.toString()
             assertEquals("widget $id", "ON", text)
         }
     }
@@ -90,7 +91,7 @@ class WidgetSyncTest {
         AndroidPlatformGateway(app).requestSurfaceRefresh()
 
         val view = shadowOf(manager).getViewFor(dialId)
-        assertEquals("SETUP", view.findViewById<android.widget.TextView>(R.id.off_status).text.toString())
+        assertEquals("SETUP", view.findViewById<TextView>(R.id.off_status).text.toString())
     }
 
     @Test

@@ -44,26 +44,54 @@ class NodevController(private val gateway: PlatformGateway) {
         if (gateway.write(GlobalSetting.DevelopmentSettings, target) == WriteResult.NotGranted) {
             return ToggleOutcome.NeedsSetup
         }
-        if (gateway.read(GlobalSetting.DevelopmentSettings) != target) return fail()
-        val channelsOk = if (target) restoreAdb(policy) else syncAdb(policy, usbBefore)
+        if (gateway.read(GlobalSetting.DevelopmentSettings) != target) return recordFailure(partial = false)
+        val channelsOk = if (target) applyAdbRestore(policy) else applyDebuggingSync(policy, usbBefore, rememberUsb = true)
+        return finish(channelsOk)
+    }
+
+    /**
+     * Menyelesaikan langkah kanal setelah **Soft Toggle** sebagian berhasil (Developer Options sudah berubah,
+     * kanal belum). Tidak membalik Developer Options, jadi aman dipakai sebagai aksi `Coba lagi`.
+     */
+    fun retryChannels(): ToggleOutcome {
+        if (!gateway.hasSetupGrant()) return ToggleOutcome.NeedsSetup
+        val policy = gateway.loadPolicy()
+        val on = gateway.read(GlobalSetting.DevelopmentSettings)
+        val channelsOk = if (on) {
+            applyAdbRestore(policy)
+        } else {
+            applyDebuggingSync(policy, usbBefore = gateway.read(GlobalSetting.UsbDebugging), rememberUsb = false)
+        }
+        return finish(channelsOk)
+    }
+
+    private fun finish(channelsOk: Boolean): ToggleOutcome {
         gateway.requestSurfaceRefresh()
-        if (!channelsOk) return fail()
+        if (!channelsOk) return recordFailure(partial = true)
         gateway.clearPersistentError()
         return ToggleOutcome.Applied(readState())
     }
 
-    private fun fail(): ToggleOutcome.Failed {
-        val error = if (gateway.isAdvancedProtectionActive()) PersistentError.Aapm else PersistentError.ReadAfterWrite
+    /** Menyimpan **Persistent Error** (`Aapm` bila AAPM aktif, selain itu read-after-write) dan melapor [ToggleOutcome.Failed]. */
+    private fun recordFailure(partial: Boolean): ToggleOutcome.Failed {
+        val aapm = gateway.isAdvancedProtectionActive()
+        val error = when {
+            partial && aapm -> PersistentError.ChannelsAapm
+            partial -> PersistentError.ChannelsReadAfterWrite
+            aapm -> PersistentError.Aapm
+            else -> PersistentError.ReadAfterWrite
+        }
         gateway.savePersistentError(error)
         return ToggleOutcome.Failed(error, readState())
     }
 
     /**
      * OFF: **Debugging Sync** mematikan kanal debugging, **ADB Restore** mengingat status USB sebelumnya.
+     * [rememberUsb] `false` pada percobaan ulang agar snapshot pertama tidak tertimpa.
      * Mengembalikan `false` bila pembacaan ulang menunjukkan kanal tidak berubah.
      */
-    private fun syncAdb(policy: NodevPolicy, usbBefore: Boolean): Boolean {
-        if (policy.adbRestore) gateway.saveAdbSnapshot(AdbSnapshot(usbBefore))
+    private fun applyDebuggingSync(policy: NodevPolicy, usbBefore: Boolean, rememberUsb: Boolean): Boolean {
+        if (rememberUsb && policy.adbRestore) gateway.saveAdbSnapshot(AdbSnapshot(usbBefore))
         if (!policy.debuggingSync) return true
         val channels = listOf(GlobalSetting.UsbDebugging, GlobalSetting.WirelessDebugging)
         channels.forEach { gateway.write(it, false) }
@@ -73,12 +101,17 @@ class NodevController(private val gateway: PlatformGateway) {
     /**
      * ON: **ADB Restore** hanya menyalakan kembali USB Debugging yang sebelumnya aktif. Status mati tidak dipaksakan
      * (agar pilihan pengguna tidak ditimpa) dan Wireless Debugging tidak pernah dinyalakan otomatis.
+     * Snapshot baru dihapus setelah pemulihan terverifikasi, supaya percobaan ulang masih bisa memakainya.
      */
-    private fun restoreAdb(policy: NodevPolicy): Boolean {
+    private fun applyAdbRestore(policy: NodevPolicy): Boolean {
         val snapshot = gateway.loadAdbSnapshot()
-        gateway.clearAdbSnapshot()
-        if (!policy.adbRestore || snapshot?.usbDebugging != true) return true
+        if (!policy.adbRestore || snapshot?.usbDebugging != true) {
+            gateway.clearAdbSnapshot()
+            return true
+        }
         gateway.write(GlobalSetting.UsbDebugging, true)
-        return gateway.read(GlobalSetting.UsbDebugging)
+        if (!gateway.read(GlobalSetting.UsbDebugging)) return false
+        gateway.clearAdbSnapshot()
+        return true
     }
 }

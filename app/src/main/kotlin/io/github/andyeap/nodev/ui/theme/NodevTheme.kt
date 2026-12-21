@@ -43,6 +43,7 @@ fun NodevTheme(
     CompositionLocalProvider(
         LocalNodevColors provides colors,
         LocalNodevDimens provides NodevDimens(),
+        LocalReducedMotion provides rememberReducedMotion(),
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }

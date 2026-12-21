@@ -1,8 +1,8 @@
 package io.github.andyeap.nodev.ui.home
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +28,7 @@ import io.github.andyeap.nodev.ui.theme.NodevTheme
 fun HomeScreen(
     ui: HomeUiState,
     onToggle: () -> Unit,
+    onRetry: () -> Unit,
     onDismissError: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -55,10 +56,8 @@ fun HomeScreen(
         NodevPowerDial(state = ui.dial, onClick = onToggle)
         ui.error?.let { error ->
             NodevErrorBanner(
-                message = stringResource(
-                    if (error == PersistentError.Aapm) R.string.error_aapm else R.string.error_read_after_write,
-                ),
-                onRetry = onToggle,
+                message = stringResource(error.messageRes()),
+                onRetry = onRetry,
                 onDismiss = onDismissError,
             )
         }
@@ -67,6 +66,13 @@ fun HomeScreen(
             ChannelTile(R.string.channel_wireless, ui.wirelessDebugging, Modifier.weight(1f))
         }
     }
+}
+
+@StringRes
+private fun PersistentError.messageRes(): Int = when (this) {
+    PersistentError.Aapm, PersistentError.ChannelsAapm -> R.string.error_aapm
+    PersistentError.ReadAfterWrite -> R.string.error_read_after_write
+    PersistentError.ChannelsReadAfterWrite -> R.string.error_channels
 }
 
 @Composable

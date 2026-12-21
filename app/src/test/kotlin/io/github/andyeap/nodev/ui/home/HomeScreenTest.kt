@@ -24,7 +24,7 @@ class HomeScreenTest {
     fun `Home menampilkan brand dial dan dua ubin kanal`() {
         rule.setContent {
             NodevTheme {
-                HomeScreen(HomeUiState(DialState.On, usbDebugging = true, wirelessDebugging = false, error = null), {}, {}, {})
+                HomeScreen(HomeUiState(DialState.On, usbDebugging = true, wirelessDebugging = false, error = null), {}, {}, {}, {})
             }
         }
 
@@ -38,7 +38,7 @@ class HomeScreenTest {
     fun `ketuk dial memanggil onToggle`() {
         var toggles = 0
         rule.setContent {
-            NodevTheme { HomeScreen(HomeUiState(DialState.Off, false, false, null), { toggles++ }, {}, {}) }
+            NodevTheme { HomeScreen(HomeUiState(DialState.Off, false, false, null), { toggles++ }, {}, {}, {}) }
         }
 
         rule.onNodeWithContentDescription("Developer Options").performClick()
@@ -47,16 +47,37 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `error persisten tampil dengan aksi Coba Lagi dan Tutup`() {
+    fun `error persisten tampil dengan aksi Coba lagi dan Tutup`() {
         var dismissed = 0
         rule.setContent {
             NodevTheme {
-                HomeScreen(HomeUiState(DialState.Off, false, false, PersistentError.Aapm), {}, { dismissed++ }, {})
+                HomeScreen(HomeUiState(DialState.Off, false, false, PersistentError.Aapm), {}, {}, { dismissed++ }, {})
             }
         }
 
         rule.onNodeWithText("Try again").assertIsDisplayed()
         rule.onNodeWithText("Dismiss").performClick()
         assertEquals(1, dismissed)
+    }
+
+    @Test
+    fun `kegagalan kanal menampilkan pesan kanal dan Coba lagi memakai aksi retry bukan toggle`() {
+        var toggles = 0
+        var retries = 0
+        rule.setContent {
+            NodevTheme {
+                HomeScreen(
+                    HomeUiState(DialState.On, false, false, PersistentError.ChannelsReadAfterWrite),
+                    { toggles++ }, { retries++ }, {}, {},
+                )
+            }
+        }
+
+        rule.onNodeWithText("Developer Options changed, but USB or Wireless Debugging did not follow. Try again to finish.")
+            .assertIsDisplayed()
+        rule.onNodeWithText("Try again").performClick()
+
+        assertEquals(0, toggles)
+        assertEquals(1, retries)
     }
 }
